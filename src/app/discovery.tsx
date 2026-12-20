@@ -94,13 +94,12 @@ export function Navigation({
     ["Коллекция", Bookmark, () => go("saved")],
     ["Подписки", UsersRound, following],
     ["Мой уровень", Trophy, () => open("level")],
-    ["ИИ-двойники", Sparkles, () => go("twins")],
     ["Активность", Activity, () => go("activity")],
     ["Скидки", Percent, () => go("group1")],
     ["Пригласить друзей", Gift, () => open("invite")],
     ["Статистика", ChartNoAxesCombined, () => go("stats")],
     ["Сменить роль", Repeat2, switchRole],
-    ["Настройки профиля", Settings, () => go("creator")],
+    ["Настройки", Settings, () => go("creator")],
   ] as const;
   return (
     <>

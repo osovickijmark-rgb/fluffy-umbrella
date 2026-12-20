@@ -1,4 +1,5 @@
 "use client";
+import { Reactions, useReposts } from "./social";
 import { useState, useEffect, useRef } from "react";
 import {
   Heart,
@@ -15,13 +16,7 @@ import {
   Crown,
   MessageCircle,
 } from "lucide-react";
-import {
-  interact,
-  verification,
-  timeline,
-  publish,
-  removeEntry,
-} from "./actions";
+import { verification, timeline, publish, removeEntry } from "./actions";
 type Entry = Awaited<ReturnType<typeof timeline>>[number];
 type Slide = {
   id: string;
@@ -36,6 +31,7 @@ type Slide = {
   chat?: string;
 };
 export function FeedHead({
+  repostsOnly,
   models,
   unlock,
   face,
@@ -45,6 +41,7 @@ export function FeedHead({
   authors,
   follow,
 }: {
+  repostsOnly: boolean;
   unlock: (r: Entry) => void;
   face: string;
   authors: string[];
@@ -60,6 +57,7 @@ export function FeedHead({
   profile: (n: number) => void;
   following: boolean;
 }) {
+  const reposts = useReposts();
   const [rows, set] = useState<Entry[]>([]),
     [view, V] = useState<Slide[]>([]),
     [seen, S] = useState<string[]>([]);
@@ -189,7 +187,9 @@ export function FeedHead({
               {[0, 4, 2].includes(m.id) && <i aria-hidden="true" />}
               {m.slides.some((s) => s.audience === "vip") && <Crown />}
             </div>
-            <span>{m.id === -1 && create ? "Мои сторис" : m.name.split(" ")[0]}</span>
+            <span>
+              {m.id === -1 && create ? "Мои сторис" : m.name.split(" ")[0]}
+            </span>
           </button>
         ))}
       </div>
@@ -213,6 +213,7 @@ export function FeedHead({
         .filter(
           (r) =>
             !r.expires &&
+            (!repostsOnly || reposts.includes(r.id)) &&
             (!following ||
               r.mine ||
               models.some((m) => m.id === 0) ||
@@ -356,10 +357,7 @@ export function Viewer({
             <X />
           </button>
         </div>
-        <div className="filmBottom">
-          {s.body}
-          {s.chat && <a href={s.chat}>Чат с двойником →</a>}
-        </div>
+        <div className="filmBottom">{s.body}</div>
       </div>
     </div>
   );
@@ -537,30 +535,10 @@ export function LivePost({
   del: () => void;
   refresh: () => Promise<void>;
 }) {
-  const [open, O] = useState(false),
-    [text, T] = useState(""),
-    [info, E] = useState(""),
-    [loading, L] = useState(false);
   useEffect(() => {
     if (location.hash === "#post-" + r.id)
       document.getElementById("post-" + r.id)?.scrollIntoView();
   }, [r.id]);
-  async function act(comment = false) {
-    L(true);
-    try {
-      await interact(
-        r.id,
-        comment ? "comment" : r.liked ? "unlike" : "like",
-        text,
-      );
-      if (comment) T("");
-      await refresh();
-    } catch {
-      E("Не удалось сохранить. Попробуйте ещё раз.");
-    } finally {
-      L(false);
-    }
-  }
   return (
     <article id={"post-" + r.id}>
       <div className="row">
@@ -607,68 +585,13 @@ export function LivePost({
       ) : (
         r.media && <img className="upload" src={r.media} alt="Пост" />
       )}
-      <div className="row actions">
-        <button
-          aria-label="Лайк"
-          disabled={loading}
-          className={r.liked ? "liked" : ""}
-          onClick={() => act()}
-        >
-          <Heart />
-          {r.likes}
-        </button>
-        <button aria-label="Комментарии" onClick={() => O(!open)}>
-          <MessageCircleMore />
-          {r.comments.length}
-        </button>
-        <button
-          aria-label="Поделиться"
-          onClick={async () => {
-            const url = location.origin + "/#post-" + r.id;
-            try {
-              if (navigator.share) await navigator.share({ url });
-              else {
-                await navigator.clipboard.writeText(url);
-                E("Ссылка скопирована");
-              }
-            } catch {
-              E(url);
-            }
-          }}
-        >
-          <Forward />
-        </button>
-        {r.chat && (
-          <a className="right gift" href={r.chat}>
-            <MessageCircle />
-            Чат с ИИ
-          </a>
-        )}
-      </div>
-      {info && <small>{info}</small>}
-      {open && (
-        <div className="trial">
-          {r.comments.map((c, k) => (
-            <p key={k}>
-              <b>{c.name}</b> {c.text}
-            </p>
-          ))}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              act(true);
-            }}
-          >
-            <input
-              value={text}
-              maxLength={400}
-              onChange={(e) => T(e.target.value)}
-              placeholder="Комментарий"
-            />
-            <button disabled={!text.trim() || loading}>Отправить</button>
-          </form>
-        </div>
-      )}
+      <Reactions
+        id={r.id}
+        name={r.name}
+        body={r.body}
+        src={r.media}
+        video={r.video}
+      />
     </article>
   );
 }

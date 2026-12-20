@@ -1,0 +1,722 @@
+.login {
+  --lime: #12bf55;
+  color: #101113;
+}
+.login .spotlight > img {
+  animation: none;
+  transition: opacity 0.95s ease;
+  object-position: 50% 37%;
+}
+.spotlight > img[aria-hidden="true"] {
+  opacity: 0;
+}
+.login .spotlight:after {
+  background: linear-gradient(0deg, #030507cc, transparent 35%);
+}
+.progressRow i {
+  height: 4px;
+  flex: 1;
+  background: #ffffff57;
+  border-radius: 10px;
+  transition: background 0.4s;
+}
+.progressRow i[aria-current="true"] {
+  background: white;
+}
+.byline strong {
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+}
+.byline strong svg {
+  fill: #50f680;
+  stroke: #50f680;
+}
+.signbar .logo svg {
+  color: var(--lime);
+}
+.login .rolegrid button {
+  align-items: center;
+  text-align: center;
+  padding: 27px 6px 21px;
+  gap: 4px;
+  border-radius: 22px;
+}
+.login .rolegrid button[aria-pressed="true"] {
+  background: #effff4;
+  border-color: var(--lime);
+  box-shadow: inset 0 0 0 1px var(--lime);
+}
+.login .rolegrid img {
+  mix-blend-mode: multiply;
+  filter: hue-rotate(28deg) drop-shadow(0 6px 4px #079f3822);
+  height: clamp(76px, 9.5vh, 100px);
+  margin-bottom: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolegrid [aria-pressed="true"] img {
+    animation:
+      pick 0.48s ease-out,
+      hoverIcon 3.6s 0.48s infinite ease-in-out;
+  }
+}
+@keyframes pick {
+  45% {
+    transform: translateY(-6px) rotate(-9deg) scale(1.13);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes hoverIcon {
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+.login .goButton {
+  background: #37ee75;
+  color: #08160c;
+  box-shadow: none;
+}
+.login .signform h1 {
+  font-weight: 800;
+}
+.login .signbar button {
+  border: 1px solid #e9e9ec;
+  border-radius: 30px;
+  padding: 0 15px;
+  color: #303136;
+}
+@media (max-width: 800px) {
+  .login .spotlight {
+    height: clamp(154px, 28svh, 300px);
+    aspect-ratio: auto;
+  }
+  .login .rolegrid button {
+    padding: 18px 4px 13px;
+    border-radius: 17px;
+  }
+  .login .rolegrid img {
+    height: 60px;
+    margin-bottom: 3px;
+  }
+  .login .signbar button {
+    min-height: 34px;
+    padding: 0 10px;
+  }
+  .progressRow i {
+    height: 3px;
+  }
+}
+.login .logo {
+  color: #101113;
+  font-weight: 850;
+}
+.login .logo svg {
+  color: #16d75e;
+}
+.login .privacy {
+  color: #707376;
+}
+.login .ageNote {
+  color: #818389;
+}
+.login .progressRow {
+  bottom: 5%;
+}
+.login .byline {
+  bottom: calc(5% + 25px);
+}
+.still {
+  height: 100%;
+  width: 100%;
+}
+.panorama .panBack {
+  right: auto;
+  left: 16px;
+}
+.panorama .panSettings {
+  right: 70px;
+}
+.portfolio .portraitBtn {
+  border: 0;
+  padding: 0;
+}
+.panorama img {
+  object-position: center 39%;
+}
+.online {
+  color: #12873d;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 850;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 5px;
+}
+.online:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1db452;
+  box-shadow: 0 0 0 3px #25e36930;
+}
+.joinClub {
+  margin-top: 19px;
+  width: 100%;
+  border-radius: 36px;
+  background: var(--green);
+  padding: 16px 23px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #101010;
+  box-shadow: 0 2px 14px #29ef6352;
+}
+.postTabs,
+.postFilters,
+.postTools {
+  display: flex;
+  align-items: center;
+}
+.postTabs {
+  border-bottom: 1px solid #ddd;
+}
+.postTabs button {
+  flex: 1;
+  height: 58px;
+  color: #747474;
+  gap: 10px;
+}
+.postTabs button[aria-pressed="true"] {
+  border-bottom: 2px solid;
+  color: #101010;
+}
+.postFilters {
+  margin: 17px 0;
+  gap: 9px;
+  overflow: auto;
+}
+.postFilters button,
+.themeRow button {
+  white-space: nowrap;
+  padding: 9px 16px;
+  background: #eaeaec;
+  border-radius: 30px;
+  font-size: 14px;
+}
+.postFilters button[aria-pressed="true"],
+.themeRow button[aria-pressed="true"] {
+  background: #111;
+  color: white;
+}
+.mediaTile:not(.restricted):hover img {
+  transform: none;
+}
+.mediaTile {
+  display: grid;
+  place-items: center;
+}
+.gateUnlock {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #0005, transparent);
+  width: 100%;
+}
+.gateUnlock span {
+  position: absolute;
+  bottom: 8%;
+  background: white;
+  color: #111;
+  border-radius: 32px;
+  padding: 13px 26px;
+  font-size: 15px;
+}
+.mediaList .mediaTile {
+  padding: 0;
+  aspect-ratio: 1.18;
+  background: linear-gradient(135deg, #3b373c, #574537);
+  border-radius: 22px;
+}
+.mediaList .mediaTile img {
+  filter: blur(29px) brightness(0.55);
+}
+.profilePost p,
+.threadBody p {
+  margin: 15px 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.profilePost .postPic {
+  width: 100%;
+  max-height: 650px;
+  object-fit: cover;
+  border-radius: 20px;
+}
+.postTools {
+  gap: clamp(10px, 2vw, 24px);
+  padding: 10px 0 0;
+  color: #202023;
+  flex-wrap: wrap;
+}
+.postTools button {
+  min-height: 38px;
+  font-size: 14px;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.postTools svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.postTools button[aria-pressed="true"],
+.postTools button:hover {
+  color: #06994a;
+}
+.postTools button:first-child[aria-pressed="true"] {
+  color: #fa3c60;
+}
+.postTools button[aria-pressed="true"] svg {
+  animation: pick 0.32s;
+}
+[id^="post-"] {
+  scroll-margin-top: 88px;
+}
+body:has(.discussion[open]) {
+  overflow: hidden;
+}
+dialog.discussion {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f6f7f8;
+  color: #111;
+  text-align: left;
+  overflow: hidden;
+}
+.thread {
+  height: 100%;
+  max-width: 720px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+.threadTitle {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 20px;
+  font-weight: 800;
+  border-bottom: 1px solid #eee;
+}
+.threadBody {
+  flex: 1;
+  overflow: auto;
+  padding: 22px;
+  overscroll-behavior: contain;
+}
+.threadBody > img,
+.threadBody > video {
+  width: 100%;
+  height: auto;
+  max-height: 42dvh;
+  object-fit: contain;
+  border-radius: 19px;
+  background: #f6f6f6;
+}
+.threadBody h3 {
+  margin: 16px 0 8px;
+  border-top: 1px solid #eee;
+  padding-top: 16px;
+  font-size: 17px;
+}
+.msg {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.msg i {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: #d7ffe3;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 800;
+}
+.msg.nested {
+  margin-left: 42px;
+  border-left: 2px solid #eee;
+  padding-left: 12px;
+}
+.msg p {
+  margin: 4px 0;
+  font-size: 15px;
+}
+.msg strong {
+  display: inline;
+  color: #118942;
+}
+.msg button {
+  color: #65676d;
+  font-size: 13px;
+}
+.threadFoot {
+  border-top: 1px solid #ececec;
+  padding: 12px 18px max(16px, env(safe-area-inset-bottom));
+}
+.threadFoot > button {
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+.threadFoot form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.threadFoot input {
+  background: #f2f3f4;
+  border: 0;
+  border-radius: 30px;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  color: #111;
+  padding: 12px 18px;
+  font-size: 16px;
+}
+.threadFoot form button {
+  background: var(--green);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #111;
+}
+.center.tfPage-creator > section.settingsPanel,
+.center.tfPage-creator > header.sub {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.center.tfPage-creator > header.sub {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  position: static;
+  margin: 0 0 12px;
+}
+.tfPage-creator .sub h2 {
+  font-size: 26px;
+  font-weight: 850;
+}
+.tfPage-creator .sub button {
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  background: #eaeaec;
+}
+.prefCard {
+  border-radius: 24px;
+  padding: 6px 22px;
+  background: white;
+}
+.prefCard > button,
+.themeRow,
+.soon {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: left;
+}
+.prefCard > * + * {
+  border-top: 1px solid #e8e8eb;
+}
+.prefCard svg:last-child,
+.prefCard i,
+.themeRow > div,
+.soon small {
+  margin-left: auto;
+}
+.prefCard svg:last-child {
+  width: 18px;
+}
+.prefCard .exit {
+  color: #d91436;
+}
+.prefCard i {
+  width: 43px;
+  padding: 3px;
+  border-radius: 30px;
+  background: #ddd;
+}
+.prefCard i:before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.prefCard [aria-checked="true"] i {
+  background: var(--green);
+}
+.prefCard [aria-checked="true"] i:before {
+  transform: translateX(17px);
+}
+.themeRow > div {
+  display: flex;
+  background: #eaeaec;
+  border-radius: 30px;
+  padding: 3px;
+}
+.themeRow button {
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.settingsPanel h3 {
+  margin: 26px 0 15px;
+  font-size: 19px;
+}
+.soon small {
+  background: #dcffe4;
+  color: #13703d;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.become {
+  text-align: center;
+  background: linear-gradient(#b6ffcb, transparent 65%);
+  border-radius: 22px;
+  padding: 28px 18px 12px;
+}
+.become img {
+  margin: 10px auto 30px;
+  width: 98px;
+  mix-blend-mode: multiply;
+  animation: hoverIcon 4s infinite;
+}
+.become h2 {
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .login .byline {
+    bottom: 23px;
+  }
+  .login .progressRow {
+    bottom: 11px;
+  }
+  .portfolio .profileActions {
+    order: 0;
+    margin: 0;
+    position: absolute;
+    top: 12px;
+    right: 14px;
+  }
+  .portfolio .profileActions button {
+    flex: none;
+    padding: 0 11px;
+    height: 35px;
+    font-size: 12px;
+  }
+  .portfolio .profileActions button:nth-child(2):not(:last-child) {
+    order: -1;
+    width: 32px;
+    font-size: 0;
+    gap: 0;
+    background: transparent;
+  }
+  .portfolio .profileActions button:last-child {
+    background: transparent;
+    width: 30px;
+  }
+  .portfolio .profileActions button:first-child {
+    background: #f2f2f2;
+    color: #111;
+  }
+  .portfolio .profileActions button:first-child svg {
+    display: none;
+  }
+  .portfolio .numbers {
+    position: static;
+    width: 100%;
+    margin: 11px 0 3px;
+    max-width: 320px;
+  }
+  .portfolio .numbers > div {
+    text-align: left;
+    padding-left: 9px;
+  }
+  .portfolio .numbers > div:first-child {
+    padding-left: 0;
+  }
+  .panorama .panSettings {
+    right: 52px;
+  }
+  .panorama .panBack {
+    left: 12px;
+  }
+  .joinClub {
+    font-size: 14px;
+    padding: 14px 16px;
+  }
+  .postTabs button {
+    height: 48px;
+  }
+  .postTabs svg {
+    width: 20px;
+  }
+  .postFilters {
+    padding: 0 10px;
+    gap: 7px;
+  }
+  .postFilters button {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .mediaWall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mediaWall .mediaTile {
+    aspect-ratio: 4/5;
+  }
+  .mediaWall .gateUnlock span {
+    font-size: 11px;
+    padding: 9px 11px;
+  }
+  .mediaList > div {
+    padding: 15px;
+  }
+  .mediaList .mediaTile {
+    width: calc(100% - 24px);
+    margin-inline: auto;
+  }
+  .postTools {
+    gap: 12px;
+  }
+  .postTools button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .postTools svg {
+    width: 21px;
+    height: 21px;
+  }
+  .postTools .gift span {
+    display: none;
+  }
+  .prefCard {
+    padding: 4px 16px;
+  }
+  .prefCard > button,
+  .themeRow,
+  .soon {
+    gap: 11px;
+    font-size: 14px;
+    min-height: 54px;
+  }
+  .themeRow button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .threadBody {
+    padding: 16px;
+  }
+  .threadTitle {
+    font-size: 18px;
+  }
+  .threadFoot {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 400px) {
+  .center > .tabs.row {
+    gap: 10px;
+  }
+  .center > .tabs.row button {
+    font-size: 12px;
+  }
+  .postTools {
+    gap: 9px;
+  }
+  .postTools .gift {
+    display: none;
+  }
+  .portfolio .portraitWrap {
+    width: 97px;
+    top: -48px;
+  }
+}
+main[data-theme="2"] {
+  --ink: white;
+  --muted: #afb1b7;
+  --edge: #363639;
+  color: #eee;
+  background: #161617;
+}
+main[data-theme="2"]
+  :is(
+    .prefCard,
+    .identityCard,
+    .mediaList > div:not(.mediaTile),
+    .thread,
+    .sheet,
+    .tfDrawer,
+    article,
+    .center > section:not(.settingsPanel),
+    .tabs,
+    .sub
+  ) {
+  background: #242426;
+  color: white;
+}
+main[data-theme="2"]
+  :is(
+    .postTools,
+    .authorName,
+    .numbers b,
+    .postTabs button,
+    .tfPage-creator h2,
+    .tfPage-creator h3,
+    .shortBio,
+    .handleLine,
+    .tfName,
+    .tfHeading,
+    .person,
+    .threadBody p
+  ) {
+  color: #eee;
+}
+main[data-theme="2"]
+  :is(
+    .themeRow button:not([aria-pressed="true"]),
+    .postFilters button:not([aria-pressed="true"]),
+    .sub button
+  ) {
+  color: #111;
+}
+@media (max-width:760px){body main .center.tfPage-creator{width:100%;padding-inline:15px}.tfPage-creator .themeRow{gap:7px}.prefCard>button{overflow-wrap:normal}}
+@media (max-width:360px){.tfPage-creator .themeRow>svg{display:none}.tfPage-creator .prefCard{padding-inline:11px}.login .goButton,.login .alternative{height:47px}}
+.login .rolegrid img{mix-blend-mode:normal}

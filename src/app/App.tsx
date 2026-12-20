@@ -43,7 +43,14 @@ import {
 import confetti from "canvas-confetti";
 import { Profile, Editor } from "./profile";
 import type { Entry } from "./actions";
-import Studio from "./studio";
+import { RemoveRepost, Social, Reactions, useReposts } from "./social";
+import {
+  CreditCard,
+  ShieldCheck,
+  Headphones,
+  MoonStar,
+  CircleDollarSign,
+} from "lucide-react";
 import { FeedHead, Composer } from "./stories";
 import { MessageCircleMore, Forward } from "lucide-react";
 import { load, save, logout, demo, auth } from "./actions";
@@ -121,71 +128,7 @@ const photos = ids.map((j) =>
       ? ["/sunset.jpg", avatar(j)]
       : [avatar(j)],
 );
-const formats = ["Чат", "Голосовые", "Кастомные фото"];
 
-const trialLimit = 3;
-const prompts = [
-  [
-    "Где снимать в Токио?",
-    "Начни с переулков Синдзюку сразу после дождя. В лужах отражаются вывески — попробуй снять их с уровня земли.",
-  ],
-  [
-    "Как снять закат?",
-    "Приходи за полчаса до заката и останься после. Люблю момент, когда вода становится розовой, а на берегу уже зажигают огни.",
-  ],
-  [
-    "Куда сходить в Сеуле?",
-    "Я бы начала с Сонсу: там маленькие дизайн-студии, кофейни и винтажные магазины в старых цехах.",
-  ],
-  [
-    "Как позировать?",
-    "Попробуй не замирать: сделай шаг, повернись к свету и на выдохе посмотри в объектив.",
-  ],
-  [
-    "С чего начать танцевать?",
-    "Выбери трек, под который хочется двигаться. Начни с шагов в такт, потом добавь плечи. Что сейчас в твоём плейлисте?",
-  ],
-  [
-    "Что надеть в Париже?",
-    "Мой вариант для прогулки — свободный жакет, прямые джинсы и удобные кеды. А цвет добавим с помощью платка.",
-  ],
-  [
-    "Как собрать диджей-сет?",
-    "Сначала выбираю три опорных трека: открытие, пик и финал. Потом ищу переходы между ними по ритму.",
-  ],
-  [
-    "Как выбрать маршрут?",
-    "Найди одну точку, куда очень хочется попасть. Обратно поезжай другой дорогой и оставь время на случайные остановки.",
-  ],
-  [
-    "Где искать вдохновение?",
-    "Попробуй пройти знакомую улицу с одной задачей: найти пять отражений в окнах. Город сразу станет другим.",
-  ],
-  [
-    "Как придумать мелодию?",
-    "Я напеваю короткую фразу в диктофон, затем меняю в ней одну ноту. Иногда этого хватает для припева.",
-  ],
-  [
-    "Как найти хороший свет?",
-    "Встань боком к большому окну и выключи верхний свет. Белая стена напротив смягчит тени.",
-  ],
-  [
-    "Что взять на остров?",
-    "В первую очередь защиту от солнца, бутылку для воды и гермомешок для телефона. А ты любишь пляжи или походы?",
-  ],
-];
-function demoReply(j: number, text: string, n: number) {
-  if (text === prompts[j][0]) return prompts[j][1];
-  if (/клуб|подписк/i.test(text))
-    return "Клуб открывает этот демо-чат без лимита на 30 дней. Это не личная переписка с автором.";
-  if (/о себе|кто ты|привет/i.test(text))
-    return `Я демо-двойник ${people[j]}. ${bios[j]} А чем увлекаешься ты?`;
-  return [
-    bios[j] + " А что тебе ближе всего?",
-    "Как ты обычно находишь время для своих увлечений?",
-    "Что тебе хотелось бы попробовать впервые?",
-  ][n % 3];
-}
 const initial = {
   saved: [] as number[],
   mask: false,
@@ -193,7 +136,8 @@ const initial = {
   memory: false,
   used: {} as Record<number, number>,
   clubs: {} as Record<number, number>,
-  twin: {} as Record<string, string>,
+  theme: 1,
+  alerts: true,
   role: "",
   provider: "",
   likes: [] as number[],
@@ -203,7 +147,7 @@ const initial = {
   city: "Токио, Япония",
   bio: "Ночные прогулки по Токио, стритстайл и плёночные камеры.",
   portrait: "/0.jpg",
-  banner: "/sky.jpg",
+  banner: "/mia.jpg",
   photoLikes: [] as string[],
   unlocked: [] as string[],
   fanName: "Александра",
@@ -230,22 +174,9 @@ function Name({ i, label }: { i: number; label: string }) {
     </strong>
   );
 }
-function Gallery({
-  i,
-  full,
-  like,
-  start = 0,
-}: {
-  i: number;
-  full?: (index: number) => void;
-  like?: () => void;
-  start?: number;
-}) {
-  const [n, set] = useState(start);
+function Gallery({ i }: { i: number }) {
+  const [n, set] = useState(0);
   const arr = photos[i];
-  const [burst, setBurst] = useState(0);
-  const tap = useRef<number>(0);
-  useEffect(() => () => clearTimeout(tap.current), []);
   const touch = useRef(0);
   return (
     <div
@@ -257,26 +188,9 @@ function Gallery({
           set((n + arr.length + Math.sign(delta)) % arr.length);
       }}
     >
-      <button
-        aria-label="Открыть фото"
-        onClick={() => {
-          if (!full) return set((n + 1) % arr.length);
-          if (tap.current) {
-            clearTimeout(tap.current);
-            tap.current = 0;
-            like?.();
-            setBurst(Date.now());
-            navigator.vibrate?.(15);
-          } else
-            tap.current = window.setTimeout(() => {
-              tap.current = 0;
-              full(n);
-            }, 280);
-        }}
-      >
+      <div className="still">
         <img src={arr[n]} alt={people[i]} />
-      </button>
-      {burst > 0 && <Heart key={burst} className="burst" />}
+      </div>
       {arr.length > 1 && (
         <>
           <button className="count" onClick={() => set((n + 1) % arr.length)}>
@@ -343,6 +257,14 @@ const basePeople = people,
   baseAvatar = avatar,
   baseBios = bios;
 export default function App() {
+  return (
+    <Social>
+      <Platform />
+    </Social>
+  );
+}
+function Platform() {
+  const reposts = useReposts();
   const [switching, switchRole] = useState(false),
     [target, buy] = useState<Entry | null>(null),
     [version, refresh] = useState(0);
@@ -408,7 +330,7 @@ export default function App() {
         .then(apply)
         .catch(() => {
           local.current = true;
-          apply({ name: "", data: { role: "Creator" } });
+          apply({ name: "", data: {} });
         });
     }
     function init() {
@@ -541,7 +463,12 @@ export default function App() {
         }
       }
       switchRole(false);
-      go(role === "Creator" ? "profile" : "home", 0, true);
+      const model = Number(
+        new URLSearchParams(location.search).get("model") ?? -1,
+      );
+      if (location.hash.startsWith("#post-")) go("feed", 0, true);
+      else if (ids.includes(model)) go("profile", model, true);
+      else go(role === "Creator" ? "profile" : "home", 0, true);
     } catch {
       E(
         "Не удалось войти через Telegram. Откройте приложение заново или выберите демо.",
@@ -566,90 +493,13 @@ export default function App() {
     </button>
   );
   const member = (j: number) => d.clubs[j] > Date.now();
-  const remaining = (j: number) => Math.max(0, trialLimit - (d.used[j] || 0));
+
   const expiry = (j: number) =>
     new Date(d.clubs[j]).toLocaleDateString("ru-RU");
-  const [speaking, voice] = useState(false);
-  useEffect(() => {
-    voice(false);
-    return () => window.speechSynthesis?.cancel();
-  }, [page, i]);
-  function speak(text: string) {
-    if (!window.speechSynthesis)
-      return toast("Озвучивание не поддерживается браузером");
-    window.speechSynthesis.cancel();
-    if (speaking) {
-      voice(false);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "ru-RU";
-    u.onstart = () => voice(true);
-    u.onend = () => voice(false);
-    u.onerror = () => {
-      voice(false);
-      toast("Не удалось озвучить. Проверьте доступность русского голоса");
-    };
-    window.speechSynthesis.speak(u);
-  }
-  function response(text: string) {
-    const msg =
-      d.tone === 1
-        ? text.split(/(?<=[.!?]) /)[0]
-        : d.tone === 2
-          ? "✨ " + text
-          : text;
-    return (
-      <div className="bubble">
-        {msg}
-        <button className="listen" onClick={() => speak(msg)}>
-          <Volume2 size={15} />
-          {speaking ? "Остановить" : "Озвучить"}
-        </button>
-      </div>
-    );
-  }
-  function startTwin(j: number) {
-    D("");
-    go("chat", j);
-  }
-  function sendTwin(text: string) {
-    if (!text.trim()) return;
-    if (!member(i) && !remaining(i)) return open("club");
-    update({
-      used: { ...d.used, [i]: (d.used[i] || 0) + 1 },
-      messages: { ...d.messages, [i]: [...(d.messages[i] || []), text.trim()] },
-    });
-    D("");
-    requestAnimationFrame(() =>
-      document
-        .querySelector(".twinRoom form")
-        ?.scrollIntoView({ block: "nearest" }),
-    );
-  }
-  function twinCard(j: number) {
-    return (
-      <div className="twinSpot">
-        <span>
-          <Sparkles size={14} /> ИИ-двойник
-        </span>
-        <h3>{people[j]}</h3>
-        <p>
-          {member(j)
-            ? "Клуб до " + expiry(j)
-            : `Бесплатно: ${remaining(j)} из ${trialLimit}`}
-        </p>
 
-        <button onClick={() => startTwin(j)}>
-          {d.messages[j]?.length ? "К диалогу" : "Познакомиться с двойником"}{" "}
-          <ArrowRight size={16} />
-        </button>
-      </div>
-    );
-  }
   function post(j: number) {
     return (
-      <article key={j}>
+      <article key={j} id={`post-sample-${j}-0`}>
         <div className="row">
           {person(
             j,
@@ -660,13 +510,6 @@ export default function App() {
           )}
           {!(creator && j === 0) && (
             <>
-              <button
-                className="quickTwin"
-                aria-label={"Чат с ИИ-двойником " + people[j]}
-                onClick={() => startTwin(j)}
-              >
-                <Sparkles size={16} /> <span>ИИ-чат</span>
-              </button>
               <button
                 className="follow"
                 onClick={(e) => toggle("follows", j, e.currentTarget)}
@@ -709,48 +552,42 @@ export default function App() {
             Эксклюзив клуба · Открыть
           </button>
         ) : (
-          <Gallery
-            like={() => {
-              if (!d.likes.includes(j)) toggle("likes", j);
-            }}
-            i={j}
-            full={(n) => {
-              setSlide(n);
-              open("photo", j);
-            }}
-          />
+          <Gallery i={j} />
         )}
-        <div className="row actions">
-          <button
-            className={d.likes.includes(j) ? "liked" : ""}
-            onClick={() => toggle("likes", j)}
-          >
-            <Heart />
-            {(
-              [1248, 963, 850, 692, 480, 326, 215, 193, 172, 168, 123, 97][j] +
-              Number(d.likes.includes(j))
-            ).toLocaleString("ru-RU")}
-          </button>
-          <button onClick={() => open("comments", j)}>
-            <MessageCircleMore />
-            {(d.comments[j]?.length || 0) + 2}
-          </button>
-          <button aria-label="Поделиться" onClick={() => open("share", j)}>
-            <Send />
-          </button>
+        <Reactions
+          id={`sample-${j}-0`}
+          name={people[j]}
+          body={captions[j]}
+          src={j === 2 && !member(j) ? "" : photos[j][0]}
+          base={[1248, 963, 850, 692, 480, 326, 215, 193, 172, 168, 123, 97][j]}
+          onLike={(active) => {
+            if (active !== d.likes.includes(j)) toggle("likes", j);
+          }}
+          onComment={(text) =>
+            update({
+              comments: {
+                ...d.comments,
+                [j]: [...(d.comments[j] || []), text],
+              },
+            })
+          }
+        >
           <button className="right gift" onClick={() => open("gift", j)}>
             <Gift /> <span>Подарок</span>
           </button>
           <button aria-label="Сохранить" onClick={() => toggle("saved", j)}>
             <Bookmark fill={d.saved.includes(j) ? "currentColor" : "none"} />
           </button>
-        </div>
+        </Reactions>
       </article>
     );
   }
   const feed = ids.filter(
     (j) =>
-      (!tab || d.follows.includes(j)) &&
+      (!tab ||
+        (tab === 1
+          ? d.follows.includes(j)
+          : reposts.includes(`sample-${j}-0`))) &&
       !d.hidden.includes(j) &&
       (filter === "Все форматы" ||
         (filter === "Галереи") === photos[j].length > 1),
@@ -762,10 +599,10 @@ export default function App() {
   const group = groups.findIndex((_, j) => page === `group${j}`);
   const title: Record<string, string> = {
     saved: "Сохранённое",
-    twins: "ИИ-двойники",
+
     search: "Поиск",
     profile: "@" + handles[i],
-    creator: d.role === "Creator" ? "Настройки" : "Мой профиль",
+    creator: "Настройки",
     stats: "Статистика",
     inbox: "Чаты",
     chat: people[i],
@@ -805,7 +642,7 @@ export default function App() {
       <small>{xp % 100} / 100 XP</small>
     </button>
   );
-  const chats = ids.filter((j) => d.messages[j]?.length);
+
   const bid = d.bids[i] || 25;
   const interests = [
     "city",
@@ -852,6 +689,65 @@ export default function App() {
   const syncMedia = () =>
     setTimeout(() => queue.current.then(() => refresh((n) => n + 1)), 0);
   const sheet: Record<string, ReactNode> = {
+    help: (
+      <>
+        <h2>Помощь</h2>
+        <p>
+          Выберите автора на главной странице или в поиске. Под публикацией
+          нажмите на облачко, чтобы открыть комментарии. Репосты доступны в
+          ленте.
+        </p>
+        <p>
+          Платежи и кошельки в демо имитируются. Чтобы выбрать другую роль,
+          откройте меню → «Сменить роль».
+        </p>
+      </>
+    ),
+    privacy: (
+      <>
+        <h2>Конфиденциальность</h2>
+        <p>
+          Открытые публикации и комментарии видны другим пользователям демо. Не
+          указывайте личные данные.
+        </p>
+        <button className="line" onClick={() => update({ mask: !d.mask })}>
+          {d.mask ? <EyeOff /> : <Eye />}
+          {d.mask ? "Показывать баланс" : "Скрывать баланс"}
+        </button>
+        <button
+          className="line"
+          onClick={() => {
+            update({ hidden: [] });
+            M("");
+          }}
+        >
+          Вернуть скрытые посты ({d.hidden.length})
+        </button>
+      </>
+    ),
+    become: (
+      <div className="become">
+        <img src="/role1.webp" alt="" />
+        <h2>Станьте креатором</h2>
+        <p>
+          Публикуйте фото и видео, делитесь историями и открывайте эксклюзивный
+          контент для подписчиков.
+        </p>
+        <small>Демо без реальных выплат</small>
+        <button
+          className="primary"
+          onClick={() => {
+            update({ role: "Creator" });
+            go("profile", 0, true);
+          }}
+        >
+          Начать
+        </button>
+        <button className="secondary" onClick={() => M("")}>
+          Закрыть
+        </button>
+      </div>
+    ),
     edit: (
       <Editor
         info={info}
@@ -916,17 +812,14 @@ export default function App() {
         <h2>Клуб {people[i]}</h2>
         <div className="clubOffer">
           <Crown size={35} />
-          <b>Безлимитный чат</b>
-          <p>С ИИ-двойником {people[i]}, не с автором лично</p>
+          <b>Эксклюзивные публикации</b>
+          <p>Фото и видео для участников клуба {people[i]}</p>
         </div>
         {member(i) ? (
           <>
             <p>Доступ открыт до {expiry(i)}. Автопродления нет.</p>
-            <button
-              className="primary"
-              onClick={() => (page === "chat" ? M("") : startTwin(i))}
-            >
-              К диалогу
+            <button className="primary" onClick={() => M("")}>
+              Закрыть
             </button>
           </>
         ) : (
@@ -1118,15 +1011,6 @@ export default function App() {
             </button>
           </form>
         )}
-        <button
-          className="secondary"
-          onClick={() => {
-            D("");
-            go("chat");
-          }}
-        >
-          Чат с двойником
-        </button>
       </>
     ),
     filter: (
@@ -1165,47 +1049,7 @@ export default function App() {
         </button>
       </>
     ),
-    comments: (
-      <>
-        <h2>Комментарии</h2>
-        {level >= 10 && (
-          <div className="choices">
-            {reactions.map((r) => (
-              <button
-                key={r}
-                onClick={() =>
-                  update({
-                    comments: {
-                      ...d.comments,
-                      [i]: [...(d.comments[i] || []), r],
-                    },
-                  })
-                }
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="scroll">
-          {person((i + 1) % 7, "Как красиво!")}
-          {person((i + 2) % 7, "Очень атмосферно!")}
-          {d.comments[i]?.map((c, k) => (
-            <p key={k}>
-              <b>Вы</b> · {c}
-            </p>
-          ))}
-        </div>
-        <InputLine
-          placeholder="Ваш комментарий"
-          send={(t) =>
-            update({
-              comments: { ...d.comments, [i]: [...(d.comments[i] || []), t] },
-            })
-          }
-        />
-      </>
-    ),
+
     share: (
       <>
         <h2>Поделиться профилем</h2>
@@ -1416,8 +1260,22 @@ export default function App() {
       </>
     ),
   };
-  if (!ready) return <div className="skeleton" aria-label="Загрузка ленты" />;
-  if (!d.role || switching)
+
+  useEffect(() => {
+    if (ready && d.role && location.hash.startsWith("#post-")) {
+      const m = location.hash.match(/^#post-sample-(\d+)-(\d+)$/);
+      if (m && +m[2] > 0 && ids.includes(+m[1])) {
+        P("profile");
+        I(+m[1]);
+      }
+      const timer = setTimeout(
+        () => document.getElementById(location.hash.slice(1))?.scrollIntoView(),
+        500,
+      );
+      return () => clearTimeout(timer);
+    }
+  }, [ready, d.role]);
+  if (!ready || !d.role || switching)
     return (
       <Welcome
         inTelegram={inTelegram}
@@ -1428,7 +1286,16 @@ export default function App() {
     );
 
   return (
-    <main className={level >= 20 ? "vipTheme" : ""}>
+    <main
+      data-theme={
+        d.theme ||
+        (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? 2
+          : 1)
+      }
+      className={level >= 20 ? "vipTheme" : ""}
+    >
       <Navigation
         creator={creator}
         face={creator ? d.portrait : "/8.jpg"}
@@ -1436,13 +1303,14 @@ export default function App() {
         page={page}
         go={(p) => {
           setActivity(0);
+          if (p === "feed") T(0);
           go(p, 0, true);
         }}
         open={open}
         name={creator ? d.nickname : d.fanName}
         level={level}
         balance={d.mask ? "••••" : money(d.balance)}
-        unread={!d.read}
+        unread={d.alerts && !d.read}
         notify={() => {
           update({ read: true });
           open("bell");
@@ -1468,7 +1336,7 @@ export default function App() {
         {page === "feed" ? (
           <>
             <div className="tabs row">
-              {["Для вас", "Подписки"].map((t, j) => (
+              {["Для вас", "Подписки", "Репосты"].map((t, j) => (
                 <button
                   key={t}
                   onClick={() => T(j)}
@@ -1498,7 +1366,8 @@ export default function App() {
               face={d.portrait}
               authors={d.follows.includes(0) ? ["mine"] : []}
               follow={(_, el) => toggle("follows", 0, el)}
-              following={!!tab}
+              following={tab === 1}
+              repostsOnly={tab === 2}
               profile={profile}
               create={
                 creator
@@ -1538,7 +1407,35 @@ export default function App() {
               </article>
             ))}
             {feed.map(post)}
-            {!feed.length && (
+            {tab === 2 &&
+              reposts
+                .filter((id) => /^sample-\d+-[1-5]$/.test(id))
+                .map((id) => {
+                  const j = +id.split("-")[1];
+                  return (
+                    <article key={id}>
+                      {person(j)}
+                      <button
+                        className="line"
+                        onClick={() => {
+                          profile(j);
+                          setTimeout(
+                            () =>
+                              document
+                                .getElementById("post-" + id)
+                                ?.scrollIntoView(),
+                            200,
+                          );
+                        }}
+                      >
+                        К публикации
+                        <ChevronRight />
+                      </button>
+                      <RemoveRepost id={id}/>
+                    </article>
+                  );
+                })}
+            {!feed.length && !(tab === 2 && reposts.length) && (
               <div className="pad">
                 Публикаций нет
                 <button
@@ -1564,7 +1461,7 @@ export default function App() {
           page !== "profile" && (
             <header className="sub">
               <button aria-label="Назад" onClick={back}>
-                <ChevronLeft />
+                {page === "creator" ? <X /> : <ChevronLeft />}
               </button>
               <h2>{groups[group] || title[page]}</h2>
               {page === "profile" && (
@@ -1624,27 +1521,7 @@ export default function App() {
               </button>
             </section>
           ))}
-        {page === "twins" && (
-          <section>
-            <div className="intro">
-              <Sparkles size={38} />
-              <h2>Выберите ИИ-двойника</h2>
-              <p>
-                Демо-диалоги с цифровыми версиями креаторов. Ответы подготовлены
-                заранее, автор не участвует в чате.
-              </p>
-            </div>
-            {ids.map((j) => (
-              <div className="line row" key={j}>
-                {person(j)}
-                <button className="follow" onClick={() => startTwin(j)}>
-                  <Sparkles size={16} />
-                  ИИ-чат
-                </button>
-              </div>
-            ))}
-          </section>
-        )}
+
         {page === "search" && (
           <section>
             <input
@@ -1717,101 +1594,39 @@ export default function App() {
                   : [...d.photoLikes, id],
               });
             }}
-            chat={
-              creator && i === 0 ? (
-                <>
-                  <button className="line" onClick={() => go("inbox")}>
-                    <MessageCircle />
-                    Мои чаты
-                    <ChevronRight />
-                  </button>
-                  <button className="line" onClick={() => go("creator")}>
-                    <Sparkles />
-                    Настроить ИИ-двойника
-                    <ChevronRight />
-                  </button>
-                </>
-              ) : (
-                <>
-                  {twinCard(i)}
-                  <button className="clubLink" onClick={() => open("club")}>
-                    <Crown />
-                    {member(i)
-                      ? `Клуб до ${expiry(i)}`
-                      : "Вступить в клуб · 9 USDC за 30 дней"}
-                  </button>{" "}
-                  <div className="grid3">
-                    {[MessageSquare, Mic, Camera].map((Icon, j) => (
-                      <button
-                        key={j}
-                        onClick={() => {
-                          go("chat");
-                          D(j ? "Хочу заказать: " + formats[j] + " — " : "");
-                        }}
-                      >
-                        <Icon />
-                        {formats[j]}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="card VIP">
-                    <h2>
-                      <Crown /> VIP-слот
-                    </h2>
-                    <p>Живое общение с моделью · 2 из 5 мест</p>
-                    <small>
-                      {d.bids[i] ? "Ваша ставка" : "Текущая ставка"}: {bid} USDC
-                    </small>
-                    <button className="primary" onClick={() => open("bid")}>
-                      Сделать ставку
-                    </button>
-                  </div>
-                </>
-              )
+            back={back}
+            settings={() => go("creator")}
+            caption={captions[i]}
+            onComment={(text) =>
+              update({
+                comments: {
+                  ...d.comments,
+                  [i]: [...(d.comments[i] || []), text],
+                },
+              })
             }
           />
         )}
         {page === "inbox" && (
           <section>
-            {!chats.length && !requests.length && (
+            {!requests.length && (
               <div className="tfNoChat">
                 <img src="/nav2.webp" alt="" />
                 <h2>У вас пока нет чатов</h2>
                 <p>Найдите автора и начните общение!</p>
-                <button className="tfBlack" onClick={() => go("twins")}>
+                <button className="tfBlack" onClick={() => go("search")}>
                   Найти авторов
                 </button>
               </div>
             )}
-            {(chats.length > 0 || requests.length > 0) && (
+            {requests.length > 0 && (
               <>
                 <input
                   placeholder="Найти автора по имени или @username"
                   value={q}
                   onChange={(e) => Q(e.target.value)}
                 />
-                {!q && chats.length > 0 && (
-                  <>
-                    <h3>Диалоги с двойниками</h3>
-                    {chats.map((j) => (
-                      <button
-                        key={j}
-                        className="line row"
-                        onClick={() => {
-                          D("");
-                          go("chat", j);
-                        }}
-                      >
-                        {av(j)}
-                        <div className="person">
-                          <Name i={j} label={people[j]} />
-                          <small>{d.messages[j].at(-1)}</small>
-                        </div>
-                        <ChevronRight />
-                      </button>
-                    ))}
-                  </>
-                )}
+
                 <h3>{q ? "Результаты" : "Авторы"}</h3>
                 {!matches.length && <small>Никого не найдено</small>}
                 {matches
@@ -1833,100 +1648,7 @@ export default function App() {
             )}
           </section>
         )}
-        {page === "chat" && (
-          <section className="twinRoom">
-            <div className="row">
-              {person(i, "ИИ-двойник · Демо")}
-              <div className={speaking ? "orb pulse" : "orb"} />
-            </div>
-            <div className="choices">
-              {["Дружелюбно", "Кратко", "Игриво"].map((t, k) => (
-                <button
-                  key={k}
-                  aria-pressed={d.tone === k}
-                  onClick={() => update({ tone: k })}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-            <label className="row memory">
-              <input
-                type="checkbox"
-                checked={d.memory}
-                onChange={() => update({ memory: !d.memory })}
-              />
-              Сохранять историю чатов в профиле
-            </label>
-            <button className="clubLink" onClick={() => open("club")}>
-              <Crown size={19} />
-              {member(i)
-                ? "Безлимит до " + expiry(i)
-                : `Клуб · ${clubPrice} USDC за 30 дней`}
-              <ChevronRight className="right" size={17} />
-            </button>
-            <small>
-              Это не личная переписка с автором. В демо используются готовые
-              ответы.
-            </small>
-            {response(
-              `Привет, ${creator ? d.nickname : d.fanName}! ${bios[i]} О чём поговорим?`,
-            )}
-            {d.messages[i]?.map((s, k) => (
-              <div key={k}>
-                <p className="bubble mine">{s}</p>
-                {response(
-                  d.memory && k > 0 && /помни|говорили/i.test(s)
-                    ? `Вы писали: «${d.messages[i][k - 1]}»`
-                    : demoReply(i, s, k),
-                )}
-              </div>
-            ))}
-            {!d.messages[i]?.length && (
-              <div className="promptList">
-                {[prompts[i][0], "Расскажи о себе", "Что даёт клуб?"].map(
-                  (t) => (
-                    <button key={t} onClick={() => sendTwin(t)}>
-                      {t}
-                    </button>
-                  ),
-                )}
-              </div>
-            )}
-            {!member(i) && (
-              <small aria-live="polite">
-                Бесплатных сообщений осталось: {remaining(i)} из {trialLimit}
-              </small>
-            )}
-            {member(i) || remaining(i) > 0 ? (
-              <form
-                className="row sticky"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  sendTwin(draft);
-                }}
-              >
-                <input
-                  maxLength={450}
-                  value={draft}
-                  onChange={(e) => D(e.target.value)}
-                  placeholder="Написать двойнику…"
-                />
-                <button
-                  className="square"
-                  disabled={!draft.trim()}
-                  aria-label="Отправить"
-                >
-                  <Send />
-                </button>
-              </form>
-            ) : (
-              <button className="primary" onClick={() => open("club")}>
-                Продолжить в клубе <ArrowRight size={18} />
-              </button>
-            )}
-          </section>
-        )}
+
         {page === "new" && creator && (
           <Composer
             story={story}
@@ -2005,7 +1727,7 @@ export default function App() {
             </div>
             <small>Демо · доход по неделям, USDC</small>
             <div className="grid3">
-              {["Доход, USDC", "Активные фанаты", "Генерации"].map((s, k) => (
+              {["Доход, USDC", "Активные фанаты", "Просмотры"].map((s, k) => (
                 <div key={s}>
                   <b>{["2 860", "342", "1 786"][k]}</b>
                   {s}
@@ -2015,136 +1737,125 @@ export default function App() {
           </section>
         )}
         {page === "creator" && (
-          <section>
-            <button
-              className="line row"
-              onClick={() => open(creator ? "edit" : "name")}
-            >
-              <img
-                className="avatar"
-                src={creator ? d.portrait : "/8.jpg"}
-                alt=""
-              />
-              {creator ? d.nickname : d.fanName}
-              <Settings2 className="right" />
-            </button>
-            {!creator && (
-              <>
-                <div className="stats">
-                  {["Подписки", "Лайки", "Запросы"].map((t, k) => (
+          <section className="settingsPanel">
+            <div className="prefCard">
+              {!creator && (
+                <button onClick={() => M("become")}>
+                  <CircleDollarSign />
+                  Стать креатором
+                  <ChevronRight />
+                </button>
+              )}
+              <button onClick={() => open(creator ? "edit" : "name")}>
+                <UserRound />
+                Аккаунт
+                <ChevronRight />
+              </button>
+              <button onClick={() => open("wallet")}>
+                <CreditCard />
+                Платежи и подписки
+                <ChevronRight />
+              </button>
+              <button onClick={() => open("invite")}>
+                <Gift />
+                Пригласить друзей
+                <ChevronRight />
+              </button>
+              <button
+                role="switch"
+                aria-checked={d.alerts}
+                onClick={() => update({ alerts: !d.alerts })}
+              >
+                <Bell />
+                Уведомления
+                <i />
+              </button>
+              <button onClick={() => M("privacy")}>
+                <ShieldCheck />
+                Конфиденциальность
+                <ChevronRight />
+              </button>
+              <button onClick={() => M("help")}>
+                <Headphones />
+                Помощь и поддержка
+                <ChevronRight />
+              </button>
+              {creator && (
+                <div className="soon">
+                  <Sparkles />
+                  ИИ-двойник<small>СКОРО</small>
+                </div>
+              )}
+              <button
+                className="exit"
+                onClick={async () => {
+                  if (
+                    !confirm(
+                      "Удалить демопрофиль, включая подписки и историю чатов, и перейти к выбору роли? Все посты и истории будут удалены.",
+                    )
+                  )
+                    return;
+                  await queue.current;
+                  try {
+                    if (local.current) {
+                      remember(null);
+                      apply({ name: "", data: {} });
+                      local.current = false;
+                      await logout().catch(() => {});
+                    } else apply(await logout());
+                    go("home", 0, true);
+                    F("Все форматы");
+                    T(0);
+                    Pic("");
+                    D("");
+                    E("");
+                  } catch {
+                    toast("Не удалось выйти");
+                  }
+                }}
+              >
+                <LogOut /> Выйти и сбросить демо{" "}
+                <ChevronRight className="right" />
+              </button>
+            </div>
+            <h3>Отображение</h3>
+            <div className="prefCard">
+              <div className="themeRow">
+                <MoonStar />
+                Тема
+                <div>
+                  {["Авто", "Светлая", "Тёмная"].map((t, n) => (
                     <button
-                      key={k}
-                      onClick={() => {
-                        setActivity([1, 0, 2][k]);
-                        go("activity");
-                      }}
+                      key={t}
+                      aria-pressed={d.theme === n}
+                      onClick={() => update({ theme: n })}
                     >
-                      <b>{[d.follows, d.likes, requests][k].length}</b>
                       {t}
                     </button>
                   ))}
                 </div>
-                {levelCard}
-              </>
-            )}
+              </div>
+            </div>
             {ids.some(member) && (
               <>
                 <h3>Мои клубы</h3>
-                {ids.filter(member).map((j) => (
-                  <button
-                    key={j}
-                    className="line row"
-                    onClick={() => startTwin(j)}
-                  >
-                    {av(j)} {people[j]}{" "}
-                    <small className="right">до {expiry(j)}</small>
-                    <ChevronRight size={16} />
-                  </button>
-                ))}
+                <div className="prefCard">
+                  {ids.filter(member).map((j) => (
+                    <button key={j} onClick={() => profile(j)}>
+                      {av(j)}
+                      {people[j]}{" "}
+                      <small className="right">до {expiry(j)}</small>
+                    </button>
+                  ))}
+                </div>
               </>
             )}
-            <button
-              className="line row"
-              onClick={async () => {
-                if (
-                  !confirm(
-                    "Удалить демопрофиль, включая подписки и историю чатов, и перейти к выбору роли? Все посты и истории будут удалены.",
-                  )
-                )
-                  return;
-                await queue.current;
-                try {
-                  if (local.current) {
-                    remember(null);
-                    apply({ name: "", data: {} });
-                    local.current = false;
-                    await logout().catch(() => {});
-                  } else apply(await logout());
-                  go("home", 0, true);
-                  F("Все форматы");
-                  T(0);
-                  Pic("");
-                  D("");
-                  E("");
-                } catch {
-                  toast("Не удалось выйти");
-                }
-              }}
-            >
-              <LogOut /> Сбросить демо и сменить роль{" "}
-              <ChevronRight className="right" />
-            </button>
-            <h3>
-              <UserRound /> {d.role} {d.provider && " · " + d.provider}{" "}
-              <small>Демо</small>
-            </h3>
-            <button className="line row" onClick={() => open("wallet")}>
-              <Wallet />
-              Баланс{" "}
-              <span className="right">
-                {d.mask ? "••••" : money(d.balance)} USDC
-              </span>
-              <ChevronRight />
-            </button>
-            {!creator && (
-              <>
-                <h3>Мои подписки</h3>
-                {d.follows.map((j) => (
-                  <div className="line" key={j}>
-                    {person(j)}
-                  </div>
-                ))}
-                {!d.follows.length && <small>Нет подписок</small>}
-              </>
-            )}
-            {creator && (
-              <>
-                <button className="line" onClick={() => go("activity")}>
-                  <Activity />
-                  Активность
-                  <ChevronRight />
-                </button>
-                <button className="line" onClick={() => go("stats")}>
-                  <ChartNoAxesCombined />
-                  Статистика
-                  <ChevronRight />
-                </button>
-                <Studio
-                  p={d.twin}
-                  nick={d.nickname}
-                  change={(twin) => update({ twin })}
-                  flush={() => queue.current}
-                />
-              </>
-            )}
+            {!creator && levelCard}
           </section>
         )}
       </div>
       {modal && (
-        <div
-          className={"veil " + (modal === "photo" ? "viewer" : "")}
-          onClick={() => M("")}
-        >
+        <div className="veil" onClick={() => M("")}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <button
               aria-label="Закрыть"
@@ -2153,7 +1864,7 @@ export default function App() {
             >
               <X />
             </button>
-            {modal === "photo" ? <Gallery i={i} start={slide} /> : sheet[modal]}
+            {sheet[modal]}
           </div>
         </div>
       )}

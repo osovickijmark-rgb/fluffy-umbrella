@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   ArrowRight,
   Heart,
@@ -70,9 +70,9 @@ function Mark({ n }: { n: number }) {
   );
 }
 const slides = [
-  ["0", "Mia Chen", "mia.chen"],
-  ["1", "Sofia Ray", "sofiaray"],
-  ["3", "Eva Rose", "eva.rose"],
+  ["mia", "Mia Chen", "mia.chen"],
+  ["sofia", "Sofia Ray", "sofiaray"],
+  ["eva", "Eva Rose", "eva.rose"],
 ];
 export default function Welcome({
   inTelegram,
@@ -89,32 +89,26 @@ export default function Welcome({
   const [walletsOpen, show] = useState(false);
   const [index, slide] = useState(0);
   const help = useRef<HTMLDialogElement>(null);
-  const touch = useRef(0);
-  const [image, name, handle] = slides[index];
-  const move = (direction: number) =>
-    slide((i) => (i + direction + slides.length) % slides.length);
+  useEffect(() => {
+    const timer = setInterval(
+      () => slide((i) => (i + 1) % slides.length),
+      6500,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  const [, name, handle] = slides[index];
   return (
     <div className="login">
-      <div
-        className="spotlight"
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - touch.current;
-          if (Math.abs(dx) > 55) move(dx < 0 ? 1 : -1);
-        }}
-      >
-        <img
-          key={image}
-          src={`/${image}.jpg`}
-          alt={name}
-          fetchPriority="high"
-        />
-        <svg className="love" viewBox="0 0 130 120" aria-hidden="true">
-          <path d="M83 100C48 83 2 59 10 30C17 5 51 15 68 51C64 -8 111 -4 111 29Q112 54 78 109" />
-        </svg>
-        <svg className="rays" viewBox="0 0 100 90" aria-hidden="true">
-          <path d="M11 46Q15 25 24 8M36 55L67 24M54 77L92 66" />
-        </svg>
+      <div className="spotlight">
+        {slides.map(([image, person], i) => (
+          <img
+            key={image}
+            src={`/${image}.jpg`}
+            alt={person}
+            aria-hidden={index !== i}
+            fetchPriority={i === 0 ? "high" : "auto"}
+          />
+        ))}
         <div className="byline">
           <div aria-live="polite">
             <strong>
@@ -123,21 +117,10 @@ export default function Welcome({
             </strong>
             <span>@{handle}</span>
           </div>
-          <button aria-label="Предыдущий креатор" onClick={() => move(-1)}>
-            <ChevronLeft />
-          </button>
-          <button aria-label="Следующий креатор" onClick={() => move(1)}>
-            <ChevronRight />
-          </button>
         </div>
-        <div className="progressRow">
-          {slides.map(([id, label], i) => (
-            <button
-              key={id}
-              aria-label={label}
-              aria-current={index === i}
-              onClick={() => slide(i)}
-            />
+        <div className="progressRow" aria-hidden="true">
+          {slides.map(([id], i) => (
+            <i key={id} aria-current={index === i} />
           ))}
         </div>
       </div>
@@ -165,7 +148,7 @@ export default function Welcome({
                     <span className="tick">
                       {role === value && <Check size={15} strokeWidth={3.5} />}
                     </span>
-                    {k ? <Camera size={28} /> : <Heart size={28} />}
+                    <img src={`/role${k}.webp`} alt="" />
                     <b>{k ? "Креатор" : "Фанат"}</b>
                     <span>
                       {k ? <>Публикую контент</> : <>Слежу за авторами</>}
@@ -259,10 +242,7 @@ export default function Welcome({
             Нажмите «Войти в демо». Регистрация не нужна. Кошельки и платежи в
             демо имитируются, реальные средства не используются.
           </p>
-          <p>
-            Чтобы сменить роль, откройте свой профиль и нажмите «Выйти и сменить
-            роль».
-          </p>
+          <p>Чтобы сменить роль, откройте меню и нажмите «Сменить роль».</p>
         </section>
       </dialog>
     </div>

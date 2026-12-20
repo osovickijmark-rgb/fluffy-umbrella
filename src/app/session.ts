@@ -1,8 +1,8 @@
 "use server";
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
+import { eq, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { profiles, media } from "@/db/schema";
+import { social, profiles, media } from "@/db/schema";
 async function key() {
   const jar = await cookies();
   let id = jar.get("twinfy_session")?.value;
@@ -20,7 +20,7 @@ async function key() {
 export async function load() {
   const id = await key();
   const [row] = await db.select().from(profiles).where(eq(profiles.id, id));
-  return { name: "", data: row?.data ?? { role: "Creator" } };
+  return { name: "", data: row?.data ?? {} };
 }
 export async function save(data: object) {
   const id = await key();
@@ -34,7 +34,10 @@ export async function save(data: object) {
     });
 }
 export async function logout() {
-  await db.delete(media).where(eq(media.owner, await key()));
+  await db.delete(social).where(eq(social.actor, await key()));
+  const owner=await key();
+  await db.delete(social).where(inArray(social.post,db.select({id:sql<string>`${media.id}::text`}).from(media).where(eq(media.owner,owner))));
+  await db.delete(media).where(eq(media.owner, owner));
   await db.delete(profiles).where(eq(profiles.id, await key()));
   (await cookies()).delete("twinfy_session");
   return { name: "", data: {} };
@@ -46,20 +49,29 @@ async function current() {
   const { data } = await load();
   const account = data as {
     role?: string;
+    fanName?: string;
     nickname?: string;
     clubs?: Record<number, number>;
     unlocked?: string[];
   };
   return { owner, account, creator: account.role === "Creator" };
 }
-export async function timeline(): Promise<Entry[]> {
+export async function timeline(personal = false): Promise<Entry[]> {
   const { owner, creator, account } = await current();
   const rows = await db
     .select()
     .from(media)
-    .where(eq(media.owner, owner))
-    .orderBy(desc(media.created));
-  return rows.flatMap(({ data }) => {
+    .where(
+      personal
+        ? eq(media.owner, owner)
+        : or(
+            eq(media.owner, owner),
+            sql`${media.data}->>'audience' = 'all' AND ${media.data}->>'expires' = '0'`,
+          ),
+    )
+    .orderBy(desc(media.created))
+    .limit(60);
+  return rows.flatMap(({ data, owner: author }) => {
     const p = data as Entry;
     if (p.expires && p.expires <= Date.now()) return [];
     const locked =
@@ -71,8 +83,9 @@ export async function timeline(): Promise<Entry[]> {
       {
         ...p,
         locked,
-        mine: creator,
-        name: account.nickname || "Mia Chen",
+        mine: creator && owner === author,
+        owner: owner === author ? "mine" : "community",
+        name: owner === author ? account.nickname || "Mia Chen" : p.name,
         media: locked ? "" : p.media,
         body: locked ? "" : p.body,
       },
@@ -86,7 +99,7 @@ export async function publish(
   vip: boolean,
   price: number,
 ) {
-  const { owner, creator } = await current();
+  const { owner, creator, account } = await current();
   if (
     !creator ||
     (!src && (hours || !body.trim())) ||
@@ -102,7 +115,7 @@ export async function publish(
   const data: Entry = {
     id,
     created: new Date().toISOString(),
-    name: "Mia Chen",
+    name: account.nickname || "Mia Chen",
     owner: "mine",
     cover: "",
     chat: "",
@@ -124,25 +137,103 @@ export async function publish(
 export async function removeEntry(id: string) {
   const { owner, creator } = await current();
   if (!creator) return false;
-  await db.delete(media).where(and(eq(media.owner, owner), eq(media.id, id)));
+  await db.transaction(async tx=>{
+    const deleted=await tx.delete(media).where(and(eq(media.owner, owner), eq(media.id, id))).returning({id:media.id});
+    if(deleted.length)await tx.delete(social).where(eq(social.post,id));
+  });
   return true;
 }
-export async function interact(id: string, action: string, text: string) {
-  const { owner, account } = await current();
-  const where = and(eq(media.id, id), eq(media.owner, owner));
-  const [row] = await db.select().from(media).where(where);
-  if (!row) return false;
-  const p = row.data as Entry;
-  if (action === "comment")
-    p.comments.push({
-      name:
-        account.role === "Creator" ? account.nickname || "Mia Chen" : "Фанат",
-      text: text.slice(0, 900),
-    });
-  else {
-    p.liked = action === "like";
-    p.likes = Number(p.liked);
+const sampleId = /^sample-(?:[0-9]|1[01])-[0-5]$/;
+async function access(post: string) {
+  const user = await current();
+  if (!user.account.role) throw Error("Войдите в профиль");
+  if (!sampleId.test(post)) {
+    if (!/^[0-9a-f-]{36}$/.test(post)) throw Error("Нет поста");
+    const [r] = await db
+      .select({
+        author: media.owner,
+        audience: sql<string>`${media.data}->>'audience'`,
+      })
+      .from(media)
+      .where(eq(media.id, post));
+    if (!r || (r.author !== user.owner && r.audience !== "all"))
+      throw Error("Нет доступа");
   }
-  await db.update(media).set({ data: p }).where(where);
-  return true;
+  return user;
+}
+export async function activity() {
+  const actor = await key();
+  return db
+    .select({
+      post: social.post,
+      kind: social.kind,
+      total: sql<number>`count(*)::int`,
+      mine: sql<boolean>`bool_or(${social.actor}=${actor})`,
+    })
+    .from(social)
+    .groupBy(social.post, social.kind);
+}
+export async function reactTo(
+  post: string,
+  kind: "like" | "repost",
+  active: boolean,
+) {
+  const { owner: actor } = await access(post);
+  if (!["like", "repost"].includes(kind)) throw Error();
+  const id = [actor, post, kind].join(":");
+  if (active)
+    await db
+      .insert(social)
+      .values({ id, actor, kind, post, name: "", body: "" })
+      .onConflictDoNothing();
+  else await db.delete(social).where(eq(social.id, id));
+  return activity();
+}
+export async function discussion(
+  post: string,
+  body = "",
+  parent: string | null = null,
+) {
+  const { owner: actor, account, creator } = await access(post);
+  const where = and(eq(social.post, post), eq(social.kind, "comment"));
+  if (body.trim()) {
+    if (
+      parent &&
+      !(
+        await db
+          .select({ id: social.id })
+          .from(social)
+          .where(and(where, eq(social.id, parent)))
+      ).length
+    )
+      throw Error();
+    const name = String(
+      creator
+        ? account.nickname || "Mia Chen"
+        : account.fanName || "Александра",
+    ).slice(0, 50);
+    await db
+      .insert(social)
+      .values({
+        id: crypto.randomUUID(),
+        actor,
+        post,
+        kind: "comment",
+        name,
+        parent: parent || null,
+        body: body.trim().slice(0, 900),
+      });
+  }
+  return db
+    .select({
+      id: social.id,
+      name: social.name,
+      body: social.body,
+      parent: social.parent,
+      created: social.created,
+      mine: sql<boolean>`${social.actor}=${actor}`,
+    })
+    .from(social)
+    .where(where)
+    .orderBy(social.created);
 }

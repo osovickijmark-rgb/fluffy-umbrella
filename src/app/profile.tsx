@@ -18,7 +18,9 @@ import {
   Check,
 } from "lucide-react";
 import { timeline, removeEntry, type Entry } from "./actions";
-import { Viewer, LivePost } from "./stories";
+import { Reactions } from "./social";
+import { ArrowLeft, Settings, ImageIcon } from "lucide-react";
+import { LivePost } from "./stories";
 export type Details = {
   nickname: string;
   handle: string;
@@ -117,7 +119,10 @@ export function Profile({
   member,
   unlocked,
   unlock,
-  chat,
+  back,
+  settings,
+  caption,
+  onComment,
   likedIds,
   like,
 }: {
@@ -134,15 +139,16 @@ export function Profile({
   member: boolean;
   unlocked: string[];
   unlock: (r: Entry) => void;
-  chat: ReactNode;
+  back: () => void;
+  settings: () => void;
+  caption: string;
+  onComment: (v: string) => void;
   likedIds: string[];
   like: (id: string) => void;
 }) {
   const [rows, set] = useState<Entry[]>([]),
-    [watch, W] = useState(false),
-    [list, L] = useState(false),
-    [selected, S] = useState("");
-  const refresh = () => timeline().then(set);
+    [list, L] = useState(true);
+  const refresh = () => timeline(true).then(set);
   useEffect(() => {
     if (index) return;
     refresh().catch(() => {});
@@ -154,37 +160,44 @@ export function Profile({
     index === 0
       ? [
           "/tokyo.jpg",
-          "/coast.jpg",
-          "/cafe.jpg",
+          "/sunset.jpg",
+          "/mia.jpg",
           "/neon.jpg",
           "/0.jpg",
           "/sunset.jpg",
         ]
       : [
           images[0],
-          index % 2 ? "/neon.jpg" : "/sky.jpg",
-          index % 2 ? "/sky.jpg" : "/sunset.jpg",
+          index % 2 ? "/neon.jpg" : "/tokyo.jpg",
+          index % 2 ? "/tokyo.jpg" : "/sunset.jpg",
         ];
   const samples: Entry[] = library.map((media, k) => {
     const id = `sample-${index}-${k}`,
       price = k % 3 === 2 ? 5 : 0,
-      audience = k % 3 === 1 ? "vip" : price ? "paid" : "all";
+      audience =
+        (index === 2 && k === 0) || k % 3 === 1
+          ? "vip"
+          : price
+            ? "paid"
+            : "all";
     return {
       id,
       price,
       audience,
       media,
       name: info.nickname,
-      body: index
-        ? info.bio
-        : [
-            "Ночной Токио — это отдельный вайб",
-            "Море на закате",
-            "Время для кофе",
-            "Огни большого города",
-            "Поймала закат",
-            "До завтра!",
-          ][k],
+      body: !k
+        ? caption
+        : index
+          ? info.bio
+          : [
+              "Ночной Токио — это отдельный вайб",
+              "Море на закате",
+              "Время для кофе",
+              "Огни большого города",
+              "Поймала закат",
+              "До завтра!",
+            ][k],
       owner: String(index),
       created: "",
       bio: "",
@@ -194,7 +207,9 @@ export function Profile({
       mine: false,
       video: false,
       expires: 0,
-      likes: 320 - k * 36,
+      likes: k
+        ? 320 - k * 36
+        : [1248, 963, 850, 692, 480, 326, 215, 193, 172, 168, 123, 97][index],
       comments: [],
       locked:
         !owner &&
@@ -202,11 +217,10 @@ export function Profile({
     };
   });
   const posts = [...rows.filter((p) => !p.expires), ...samples];
-  const current = posts.find((p) => p.id === selected);
+  const tabs = ["Все", "Бесплатные", "Купленные", "Закрытые"];
   const shown = posts.filter(
-    (p) => tab === 0 || (tab === 1 ? p.audience === "vip" : p.price),
+    (p) => [true, p.audience === "all", unlocked.includes(p.id), p.locked][tab],
   );
-  const tabs = ["Все публикации", "Эксклюзив", "Pay for see", "Общение"];
   const actions = (
     <div className="profileActions">
       {owner ? (
@@ -233,15 +247,28 @@ export function Profile({
   );
   function full(p: Entry) {
     return p.id.startsWith("sample-") ? (
-      <div className="samplePost">
-        <img src={p.media} alt={p.body} />
-        <div>
-          <button onClick={() => like(p.id)}>
-            <Heart fill={p.liked ? "#ff5470" : "none"} />
-            {p.likes + Number(p.liked)}
-          </button>
-          {p.body}
+      <div className="profilePost" id={"post-" + p.id}>
+        <div className="row">
+          <img className="avatar" src={info.portrait} alt="" />
+          <strong>
+            {info.nickname}
+            <BadgeCheck size={16} />
+          </strong>
+          {p.audience !== "all" && <Crown className="right" size={19} />}
         </div>
+        <p>{p.body}</p>
+        <img className="postPic" src={p.media} alt={p.body} />
+        <Reactions
+          id={p.id}
+          name={info.nickname}
+          src={p.media}
+          body={p.body}
+          base={p.likes}
+          onLike={(active) => {
+            if (active !== p.liked) like(p.id);
+          }}
+          onComment={onComment}
+        />
       </div>
     ) : (
       <LivePost
@@ -252,7 +279,7 @@ export function Profile({
         del={async () => {
           if (confirm("Удалить публикацию?")) {
             await removeEntry(p.id);
-            S("");
+
             refresh();
           }
         }}
@@ -264,6 +291,18 @@ export function Profile({
       <div className="identityCard">
         <div className="panorama">
           <img src={info.banner} alt="Обложка" />
+          <button className="panBack" aria-label="Назад" onClick={back}>
+            <ArrowLeft size={21} />
+          </button>
+          {owner && (
+            <button
+              className="panSettings"
+              aria-label="Настройки"
+              onClick={settings}
+            >
+              <Settings size={20} />
+            </button>
+          )}
           {owner && (
             <button aria-label="Изменить обложку" onClick={() => open("edit")}>
               <Camera size={19} />
@@ -272,13 +311,9 @@ export function Profile({
         </div>
         <div className="details">
           <div className="portraitWrap">
-            <button
-              className="portraitBtn"
-              onClick={() => W(true)}
-              aria-label="Смотреть истории"
-            >
+            <div className="portraitBtn">
               <img src={info.portrait} alt={info.nickname} />
-            </button>
+            </div>
             {owner && (
               <button
                 className="addMoment"
@@ -295,7 +330,10 @@ export function Profile({
             <div>
               <div className="authorName">
                 {info.nickname}
-                <BadgeCheck size={24} fill="#20ce60" color="white" />
+                <BadgeCheck size={23} fill="#141414" color="white" />
+                {[0, 4, 2].includes(index) && (
+                  <small className="online">В СЕТИ</small>
+                )}
               </div>
               <div className="handleLine">
                 @{info.handle}
@@ -325,101 +363,71 @@ export function Profile({
             </div>
           </div>
           <div className="shortBio">{info.bio}</div>
-        </div>
-      </div>
-      <div className="mediaBar">
-        <div>
-          {[LayoutGrid, Crown, LockKeyhole, MessageCircle].map((Icon, k) => (
-            <button
-              key={k}
-              aria-pressed={tab === k}
-              onClick={() => changeTab(k)}
-            >
-              <Icon />
-              {tabs[k]}
+          {!owner && (
+            <button className="joinClub" onClick={() => open("club")}>
+              <Crown size={20} />
+              {member ? "Вы в клубе" : "Открыть доступ"}
+              <span className="right">
+                {member ? "Условия" : "9 USDC / мес."}
+              </span>
             </button>
-          ))}
-        </div>
-        {tab !== 3 && (
-          <div className="displaySwitch">
-            {[Grid3X3, Rows3].map((Icon, k) => (
-              <button
-                aria-label={k ? "Список" : "Сетка"}
-                key={k}
-                aria-pressed={list === !!k}
-                onClick={() => L(!!k)}
-              >
-                <Icon />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {tab === 3 ? (
-        <div className="chatArea">{chat}</div>
-      ) : (
-        <div className={list ? "mediaList" : "mediaWall"}>
-          {shown.map((p) =>
-            list && !p.locked ? (
-              <div key={p.id}>{full(p)}</div>
-            ) : (
-              <button
-                key={p.id}
-                className={"mediaTile " + (p.locked ? "restricted" : "")}
-                onClick={() => (p.locked ? unlock(p) : S(p.id))}
-              >
-                {p.video && p.media ? (
-                  <video muted src={p.media + "#t=0.1"} />
-                ) : p.media ? (
-                  <img src={p.media} alt={p.body} />
-                ) : (
-                  <span>{p.body}</span>
-                )}
-                {p.locked && <LockKeyhole className="lockCenter" />}
-                {(!!p.price || p.audience === "vip" || p.video) && (
-                  <b>
-                    {p.price ? (
-                      <>
-                        <LockKeyhole />
-                        {p.price} USDC
-                      </>
-                    ) : p.audience === "vip" ? (
-                      <Crown color="#ffe184" fill="#ffe184" />
-                    ) : (
-                      <Play />
-                    )}
-                  </b>
-                )}
-              </button>
-            ),
           )}
         </div>
-      )}
-      {current && (
-        <div className="veil" onClick={() => S("")}>
-          <div
-            className="sheet mediaDetail"
-            onClick={(e) => e.stopPropagation()}
+      </div>
+      <div className="postTabs">
+        {[ImageIcon, LayoutGrid].map((Icon, k) => (
+          <button
+            key={k}
+            aria-label={k ? "Сетка" : "Список"}
+            aria-pressed={list === !k}
+            onClick={() => L(!k)}
           >
-            <button className="close" onClick={() => S("")}>
-              <X />
-            </button>
-            {full(current)}
-          </div>
-        </div>
-      )}
-      {watch && (
-        <Viewer
-          slides={stories.length ? stories : samples.slice(0, 1)}
-          close={() => W(false)}
-          watched={() => {}}
-          del={async (id) => {
-            await removeEntry(id);
-            W(false);
-            refresh();
-          }}
-        />
-      )}
+            <Icon />
+            {posts.length}
+          </button>
+        ))}
+      </div>
+      <div className="postFilters">
+        {tabs.map((t, k) => (
+          <button key={k} aria-pressed={tab === k} onClick={() => changeTab(k)}>
+            {t}
+            {k === 0 ? " " + posts.length : ""}
+          </button>
+        ))}
+      </div>
+      {!shown.length && <p className="pad">Нет публикаций в этой категории</p>}
+      <div className={list ? "mediaList" : "mediaWall"}>
+        {shown.map((p) =>
+          list && !p.locked ? (
+            <div key={p.id}>{full(p)}</div>
+          ) : (
+            <div
+              key={p.id}
+              id={"post-" + p.id}
+              className={"mediaTile " + (p.locked ? "restricted" : "")}
+            >
+              {p.video && p.media ? (
+                <video controls playsInline src={p.media} />
+              ) : p.media ? (
+                <img
+                  src={p.media}
+                  alt={p.locked ? "Закрытая публикация" : p.body}
+                />
+              ) : (
+                <span>{p.body}</span>
+              )}
+              {p.locked && (
+                <button className="gateUnlock" onClick={() => unlock(p)}>
+                  <LockKeyhole />
+                  <span>
+                    {p.price ? `Открыть за ${p.price} USDC` : "Вступить в клуб"}
+                  </span>
+                </button>
+              )}
+            </div>
+          ),
+        )}
+      </div>
     </div>
   );
 }

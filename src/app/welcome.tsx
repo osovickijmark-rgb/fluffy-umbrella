@@ -1,6 +1,8 @@
 import { useState, useRef } from "react";
 import {
   ArrowRight,
+  Heart,
+  Camera,
   ArrowLeft,
   Check,
   CircleHelp,
@@ -163,21 +165,10 @@ export default function Welcome({
                     <span className="tick">
                       {role === value && <Check size={15} strokeWidth={3.5} />}
                     </span>
-                    {k ? <BadgeCheck size={32} /> : <ShieldCheck size={32} />}
+                    {k ? <Camera size={28} /> : <Heart size={28} />}
                     <b>{k ? "Креатор" : "Фанат"}</b>
                     <span>
-                      {k ? (
-                        <>
-                          Создаю контент
-                          <br />и зарабатываю
-                        </>
-                      ) : (
-                        <>
-                          Слежу за любимыми
-                          <br />
-                          креаторами
-                        </>
-                      )}
+                      {k ? <>Публикую контент</> : <>Слежу за авторами</>}
                     </span>
                   </button>
                 ))}

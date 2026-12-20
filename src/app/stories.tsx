@@ -37,12 +37,16 @@ type Slide = {
 };
 export function FeedHead({
   models,
+  unlock,
+  face,
   create,
   profile,
   following,
   authors,
   follow,
 }: {
+  unlock: (r: Entry) => void;
+  face: string;
   authors: string[];
   follow: (a: string, el: HTMLElement) => void;
   models: {
@@ -98,7 +102,10 @@ export function FeedHead({
   const stories = rows.filter(
     (r) =>
       r.expires > Date.now() &&
-      (!following || r.mine || authors.includes(r.owner)),
+      (!following ||
+        r.mine ||
+        models.some((m) => m.id === 0) ||
+        authors.includes(r.owner)),
   );
   const groups = [...new Set(stories.map((r) => r.owner))].map(
     (key) => stories.filter((r) => r.owner === key).reverse() as Slide[],
@@ -106,27 +113,29 @@ export function FeedHead({
   const items = [
     ...groups.map((g) => ({
       name: g[0].mine ? "Мои сторис" : g[0].name,
-      pic: g[0].media,
-      video: g[0].video,
+      pic: face,
+      video: false,
       slides: g,
       id: -1,
     })),
-    ...models.map((m) => ({
-      ...m,
-      video: false,
-      slides: [0, 1, 2, 3, 4, 7, 6].includes(m.id)
-        ? m.photos.map(
-            (media, k) =>
-              ({
-                id: `demo${m.id}-${k}`,
-                owner: String(m.id),
-                name: m.name,
-                media,
-                body: m.body,
-              }) as Slide,
-          )
-        : [],
-    })),
+    ...models
+      .filter((m) => m.id !== 0 || (!create && !groups.length))
+      .map((m) => ({
+        ...m,
+        video: false,
+        slides: [0, 1, 2, 3, 4, 7, 6].includes(m.id)
+          ? m.photos.map(
+              (media, k) =>
+                ({
+                  id: `demo${m.id}-${k}`,
+                  owner: String(m.id),
+                  name: m.name,
+                  media,
+                  body: m.body,
+                }) as Slide,
+            )
+          : [],
+      })),
   ];
   async function del(id: string) {
     await removeEntry(id);
@@ -139,10 +148,10 @@ export function FeedHead({
         {create && (
           <button onClick={create}>
             <div className="storyRing plain addStory">
-              <img className="avatar" src="/8.jpg" alt="" />
+              <img className="avatar" src={face} alt="" />
               <Plus />
             </div>
-            <span>Ваша история</span>
+            <span>Добавить</span>
           </button>
         )}
         {items.map((m, k) => (
@@ -180,7 +189,7 @@ export function FeedHead({
               {[0, 4, 2].includes(m.id) && <i aria-hidden="true" />}
               {m.slides.some((s) => s.audience === "vip") && <Crown />}
             </div>
-            <span>{m.name.split(" ")[0]}</span>
+            <span>{m.id === -1 && create ? "Мои сторис" : m.name.split(" ")[0]}</span>
           </button>
         ))}
       </div>
@@ -203,22 +212,34 @@ export function FeedHead({
       {rows
         .filter(
           (r) =>
-            !r.expires && (!following || r.mine || authors.includes(r.owner)),
+            !r.expires &&
+            (!following ||
+              r.mine ||
+              models.some((m) => m.id === 0) ||
+              authors.includes(r.owner)),
         )
-        .map((r) => (
-          <LivePost
-            key={r.id}
-            r={r}
-            followed={authors.includes(r.owner)}
-            follow={(el) => follow(r.owner, el)}
-            del={() => del(r.id)}
-            refresh={() => timeline().then(set)}
-          />
-        ))}
+        .map((r) =>
+          r.locked ? (
+            <button key={r.id} className="gatePost" onClick={() => unlock(r)}>
+              <Crown />
+              {r.name} ·{" "}
+              {r.price ? `Открыть за ${r.price} USDC` : "Только по подписке"}
+            </button>
+          ) : (
+            <LivePost
+              key={r.id}
+              r={r}
+              followed={authors.includes(r.owner)}
+              follow={(el) => follow(r.owner, el)}
+              del={() => del(r.id)}
+              refresh={() => timeline().then(set)}
+            />
+          ),
+        )}
     </>
   );
 }
-function Viewer({
+export function Viewer({
   slides,
   close,
   watched,
@@ -359,8 +380,9 @@ export function Composer({
   story: boolean;
 }) {
   const [state, set] = useState({ status: "wait", link: "" }),
-    [hours, H] = useState(story ? 24 : 0),
-    [vip, A] = useState(false),
+    hours = story ? 24 : 0,
+    [access, A] = useState(0),
+    [price, priceSet] = useState("5"),
     [media, M] = useState(""),
     [body, B] = useState(""),
     [busy, L] = useState(false),
@@ -401,20 +423,10 @@ export function Composer({
   return (
     <section className="studio">
       <small>
-        Демо · публикации видны только в этом браузере и остаются после смены
-        роли.
+        {story
+          ? "Фото или видео исчезнет через 24 часа"
+          : "Демо · пост появится в профиле и ленте этой сессии"}
       </small>
-      <div className="choices">
-        {["Пост", "Сторис"].map((t, k) => (
-          <button
-            key={t}
-            aria-pressed={Boolean(hours) === Boolean(k)}
-            onClick={() => H(k ? 24 : 0)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
       {media &&
         (media.startsWith("data:video") ? (
           <video src={media} controls playsInline />
@@ -443,24 +455,33 @@ export function Composer({
         value={body}
         onChange={(e) => B(e.target.value)}
       />
-      {!!hours && (
+      {!story && (
         <>
-          <h3>Время показа</h3>
-          <div className="choices">
-            {[24, 48].map((h) => (
-              <button key={h} aria-pressed={hours === h} onClick={() => H(h)}>
-                {h} часов
-              </button>
-            ))}
-          </div>
-          <h3>Кто увидит</h3>
-          <div className="choices">
-            {["Все", "Только VIP"].map((t, k) => (
-              <button key={t} aria-pressed={vip === !!k} onClick={() => A(!!k)}>
+          <h3>Доступ к публикации</h3>
+          <div className="accessPick">
+            {["Бесплатно", "По подписке", "Pay for see"].map((t, k) => (
+              <button key={t} aria-pressed={access === k} onClick={() => A(k)}>
                 {t}
               </button>
             ))}
           </div>
+          {access === 2 ? (
+            <label>
+              Цена открытия, USDC
+              <input
+                type="number"
+                min="0.01"
+                max="10000"
+                step="0.01"
+                value={price}
+                onChange={(e) => priceSet(e.target.value)}
+              />
+            </label>
+          ) : (
+            <small>
+              {access ? "Только для участников клуба" : "Видно всем фанатам"}
+            </small>
+          )}
         </>
       )}
       <button
@@ -469,7 +490,22 @@ export function Composer({
         onClick={async () => {
           L(true);
           try {
-            if (await publish(body, media, hours, vip)) done();
+            if (
+              access === 2 &&
+              (!(+price >= 0.01 && +price <= 10000) ||
+                +price !== Number((+price).toFixed(2)))
+            )
+              return E("Введите цену от 0,01 до 10 000 USDC");
+            if (
+              await publish(
+                body,
+                media,
+                hours,
+                access === 1,
+                access === 2 ? +price : 0,
+              )
+            )
+              done();
             else
               E(
                 "Проверьте формат файла и добавьте контент. Для сторис нужно фото или видео.",
@@ -488,7 +524,7 @@ export function Composer({
     </section>
   );
 }
-function LivePost({
+export function LivePost({
   r,
   follow,
   followed,
@@ -532,7 +568,14 @@ function LivePost({
           <img className="avatar" src={"/api/media/" + r.cover} alt="" />
         )}
         <div>
-          <strong>{r.name}</strong>
+          <strong>
+            {r.name}{" "}
+            {r.price
+              ? `· ${r.price} USDC`
+              : r.audience === "vip"
+                ? "· Эксклюзив"
+                : ""}
+          </strong>
           <small>{r.bio || new Date(r.created).toLocaleDateString("ru")}</small>
         </div>
         {r.mine ? (

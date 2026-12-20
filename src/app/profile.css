@@ -1,0 +1,668 @@
+body {
+  background: #f6f7f8;
+}
+main .center.tfPage-profile {
+  width: min(calc(100% - 48px), 1000px);
+  margin: 26px auto 0;
+  container-type: normal;
+}
+.identityCard {
+  border-radius: 23px;
+  background: white;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #0000000b,
+    0 3px 10px #00000003;
+}
+.panorama {
+  height: clamp(210px, 24vw, 265px);
+  position: relative;
+}
+.panorama img,
+.portraitBtn img,
+.mediaTile > img,
+.mediaTile > video {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.panorama button {
+  position: absolute;
+  right: 20px;
+  top: 19px;
+  width: 40px;
+  height: 40px;
+  color: white;
+  background: #15101966;
+  backdrop-filter: blur(10px);
+  border-radius: 50%;
+}
+.details {
+  position: relative;
+  padding: 0 32px 27px;
+}
+.portraitWrap {
+  width: 148px;
+  position: absolute;
+  left: 30px;
+  top: -82px;
+  background: white;
+  padding: 5px;
+  border-radius: 50%;
+}
+.portraitBtn {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid #22e56a;
+  padding: 4px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.portraitBtn img {
+  border-radius: 50%;
+  object-position: center 35%;
+}
+.addMoment {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 3px solid white;
+  width: 37px;
+  height: 37px;
+}
+.profileActions,
+.introLine,
+.numbers,
+.authorName,
+.handleLine,
+.mediaBar,
+.mediaBar > div,
+.accessPick,
+.editorBox > div,
+.samplePost > div {
+  display: flex;
+  align-items: center;
+}
+.profileActions {
+  justify-content: flex-end;
+  height: 78px;
+  gap: 10px;
+}
+.profileActions button {
+  background: #f3f4f6;
+  font-size: 14px;
+  font-weight: 760;
+  height: 43px;
+  padding: 0 21px;
+  border-radius: 32px;
+  gap: 9px;
+}
+.profileActions button:first-child {
+  background: #101011;
+  color: white;
+}
+.profileActions button:last-child {
+  padding: 0;
+  width: 43px;
+}
+.profileActions svg,
+.mediaBar svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+}
+.profileActions button:hover,
+.panorama button:hover,
+.addMoment:hover {
+  background: #2deb69;
+  color: black;
+}
+.introLine,
+.mediaBar {
+  justify-content: space-between;
+  gap: 12px;
+}
+.authorName {
+  font-size: 29px;
+  font-weight: 850;
+  gap: 6px;
+  letter-spacing: -1px;
+  line-height: 1.28;
+}
+.authorName svg {
+  stroke: #18cd60;
+  fill: #18cd60;
+  flex-shrink: 0;
+}
+.authorName svg path:last-child {
+  stroke: white;
+  stroke-width: 2.8;
+}
+.handleLine {
+  margin-top: 4px;
+  color: #73757e;
+  gap: 5px;
+  font-size: 14px;
+}
+.handleLine span {
+  margin: 0 4px;
+  font-weight: 900;
+}
+.numbers {
+  margin-top: 6px;
+}
+.numbers > div {
+  min-width: 129px;
+  text-align: center;
+  color: #73747b;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.25;
+  padding: 0 16px;
+}
+.numbers > div + div {
+  border-left: 1px solid #e8e8ea;
+}
+.numbers > div:last-child {
+  min-width: 106px;
+  padding-right: 0;
+}
+.numbers b {
+  display: block;
+  color: #121214;
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin-bottom: 5px;
+  font-weight: 820;
+}
+.shortBio {
+  margin-top: 14px;
+  font-size: 15px;
+  color: #292b31;
+  line-height: 1.55;
+}
+.mediaBar {
+  margin: 14px 0 19px;
+  border-bottom: 1px solid #dddfe2;
+  height: 64px;
+}
+.mediaBar > div:first-child {
+  gap: 34px;
+  height: 100%;
+}
+.mediaBar button {
+  gap: 9px;
+  font-size: 15px;
+  color: #72747d;
+  font-weight: 670;
+  white-space: nowrap;
+}
+.mediaBar > div:first-child button {
+  height: 100%;
+  position: relative;
+}
+.mediaBar button[aria-pressed="true"],
+.mediaBar button:hover {
+  color: #111;
+  font-weight: 800;
+}
+.mediaBar > div:first-child button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  background: #22df64;
+  height: 3px;
+  border-radius: 8px;
+}
+.displaySwitch {
+  background: #eaecef;
+  padding: 3px;
+  border-radius: 11px;
+}
+.displaySwitch button {
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+.displaySwitch button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 3px #0001;
+}
+.mediaWall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.mediaTile {
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #27272b;
+  color: white;
+  font-size: 19px;
+  width: 100%;
+}
+.mediaTile span {
+  padding: 15px;
+  overflow: hidden;
+  max-height: 90%;
+}
+.mediaTile > img,
+.mediaTile > video {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.35s;
+}
+.mediaTile:hover > img {
+  transform: scale(1.045);
+}
+.mediaTile b {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1119;
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  padding: 8px 11px;
+  border-radius: 30px;
+}
+.mediaTile b svg {
+  width: 17px;
+  height: 17px;
+}
+.restricted img {
+  filter: blur(18px) brightness(0.66);
+  transform: scale(1.18) !important;
+}
+.lockCenter {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+}
+.mediaList,
+.chatArea {
+  width: min(100%, 630px);
+  margin: auto;
+}
+.mediaList > div,
+.chatArea,
+.gatePost {
+  border-radius: 20px;
+  background: white;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.gatePost {
+  width: 100%;
+  padding: 42px 20px;
+}
+.samplePost img {
+  width: 100%;
+  max-height: 67dvh;
+  object-fit: contain;
+  border-radius: 14px;
+}
+.samplePost > div {
+  padding-top: 16px;
+  gap: 18px;
+}
+.mediaDetail {
+  width: min(100%, 600px);
+  padding-top: 62px;
+}
+.mediaDetail article {
+  margin: 0;
+}
+.mediaDetail .close {
+  top: 12px;
+}
+.mediaDetail article .upload {
+  max-height: 52dvh;
+  object-fit: contain;
+}
+.editorBox label,
+.funding label,
+.studio label:not(.secondary) {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 15px;
+}
+.editorBox > div {
+  gap: 12px;
+}
+.editorBox > div label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.editorBox img {
+  width: 100%;
+  object-fit: cover;
+  height: 90px;
+  border-radius: 14px;
+}
+.editorBox label:first-child {
+  width: 92px;
+}
+.editorBox > div label + label {
+  flex: 1;
+}
+.editorBox input,
+.funding input {
+  margin: 6px 0;
+}
+.accessPick {
+  gap: 8px;
+  margin: 14px 0;
+}
+.accessPick button {
+  flex: 1;
+  background: #f1f3f5;
+  border-radius: 14px;
+  min-height: 50px;
+  font-size: 14px;
+}
+.accessPick button[aria-pressed="true"] {
+  background: #daffe5;
+  box-shadow: inset 0 0 0 1.5px #24d765;
+  color: #064f23;
+}
+.funding input[type="number"] {
+  font-size: 32px;
+  text-align: center;
+  font-weight: 800;
+  padding: 20px;
+  height: auto;
+}
+.funding small {
+  display: block;
+  margin: 12px 0;
+}
+.funding .primary,
+.editorBox .primary {
+  margin-top: 20px;
+}
+.funding .line {
+  min-height: 44px;
+}
+.studio .primary {
+  margin-top: 20px;
+}
+.studio textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+.login .rolegrid button {
+  align-items: flex-start;
+  text-align: left;
+  padding: 20px;
+  border-radius: 19px;
+  gap: 7px;
+}
+.rolegrid button > svg {
+  box-sizing: content-box;
+  background: #f1f2f4;
+  border-radius: 15px;
+  padding: 11px;
+  margin-bottom: 4px;
+}
+.rolegrid button[aria-pressed="true"] > svg {
+  background: #45f77a;
+}
+.login .rolegrid button[aria-pressed="true"] {
+  background: #f1fff5;
+  border-color: #22da64;
+  box-shadow: inset 0 0 0 1px #22da64;
+}
+@media (min-width: 761px) {
+  .veil {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 24px;
+  }
+  .tfLinks button:nth-child(3) svg.lucide-plus {
+    color: #41f572;
+  }
+  .tfPage-profile .portfolio {
+    padding-bottom: 40px;
+  }
+}
+@media (max-width: 880px) {
+  .mediaBar > div:first-child {
+    gap: 20px;
+  }
+  .numbers > div {
+    min-width: 100px;
+  }
+  .mediaBar button {
+    font-size: 14px;
+  }
+  .details {
+    padding-inline: 22px;
+  }
+}
+@media (max-width: 800px) {
+  .login .spotlight {
+    height: auto;
+    aspect-ratio: 1.2;
+    flex: none;
+    max-height: 390px;
+  }
+  .login .rolegrid button {
+    padding: 14px;
+    gap: 4px;
+  }
+  .rolegrid button > svg {
+    width: 22px;
+    height: 22px;
+    padding: 9px;
+  }
+  .login .rolegrid button > span:last-child {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .tfLinks {
+    margin: 0;
+  }
+  .tfTop:has(+ .tfPage-profile) {
+    background: #0c0c0c;
+    color: white;
+  }
+  .tfTop:has(+ .tfPage-profile) .tfBar {
+    height: 62px;
+  }
+  .tfTop:has(+ .tfPage-profile) .tfLogo .logo {
+    gap: 7px;
+    color: white;
+    font-size: 23px;
+  }
+  .tfTop:has(+ .tfPage-profile) .tfLogo svg {
+    width: 33px;
+    height: 33px;
+  }
+  .tfTop:has(+ .tfPage-profile) .tfInvite {
+    box-shadow: none;
+    font-size: 12px;
+  }
+  .tfLinks button:nth-child(3) .lucide-plus {
+    color: #111;
+    background: #41f572;
+    border-radius: 8px;
+    padding: 2px;
+  }
+  main .center.tfPage-profile {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  .identityCard {
+    border-radius: 0 0 20px 20px;
+  }
+  .panorama {
+    height: clamp(139px, 39vw, 219px);
+  }
+  .panorama img {
+    object-position: 67% center;
+  }
+  .panorama button {
+    width: 32px;
+    height: 32px;
+    right: 13px;
+    top: 12px;
+  }
+  .portraitWrap {
+    width: 108px;
+    top: -54px;
+    left: 15px;
+    padding: 3px;
+  }
+  .portraitBtn {
+    padding: 3px;
+    border-width: 2.5px;
+  }
+  .addMoment {
+    width: 28px;
+    height: 28px;
+    bottom: 6px;
+    right: 5px;
+    border-width: 2px;
+  }
+  .addMoment svg {
+    width: 18px;
+  }
+  .details {
+    display: flex;
+    flex-direction: column;
+    padding: 64px 17px 18px;
+  }
+  .introLine {
+    display: contents;
+  }
+  .authorName {
+    font-size: 23px;
+  }
+  .authorName svg {
+    width: 21px;
+  }
+  .handleLine {
+    font-size: 13px;
+  }
+  .numbers {
+    position: absolute;
+    top: 14px;
+    right: 10px;
+    width: calc(100% - 144px);
+    margin: 0;
+  }
+  .numbers > div,
+  .numbers > div:last-child {
+    flex: 1;
+    padding: 0;
+    min-width: 0;
+    font-size: clamp(9px, 2.6vw, 12px);
+  }
+  .numbers b {
+    font-size: clamp(14px, 4vw, 18px);
+    margin-bottom: 3px;
+  }
+  .shortBio {
+    font-size: 14px;
+    margin-top: 10px;
+  }
+  .profileActions {
+    order: 3;
+    margin-top: 15px;
+    height: auto;
+    gap: 7px;
+  }
+  .profileActions button {
+    height: 39px;
+    flex: 1;
+    white-space: nowrap;
+    padding: 0 7px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .profileActions button:last-child {
+    flex: none;
+    width: 39px;
+  }
+  .profileActions svg {
+    width: 17px;
+  }
+  .mediaBar {
+    margin: 4px 10px 10px;
+    height: 54px;
+  }
+  .mediaBar .displaySwitch {
+    display: none;
+  }
+  .mediaBar > div:first-child {
+    gap: 4px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mediaBar button {
+    font-size: clamp(10px, 3.1vw, 14px);
+    gap: 4px;
+  }
+  .mediaBar svg {
+    width: 15px;
+  }
+  .mediaWall {
+    gap: 4px;
+    padding: 0 4px;
+  }
+  .mediaTile {
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .mediaTile b {
+    font-size: 10px;
+    top: 6px;
+    right: 6px;
+    gap: 3px;
+    padding: 5px 6px;
+  }
+  .mediaTile b svg {
+    width: 13px;
+    height: 13px;
+  }
+  .tfPage-feed > .tabs button[aria-label] {
+    flex: none;
+    padding-inline: 7px;
+  }
+  .accessPick button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 520px) {
+  .mediaBar svg {
+    display: none;
+  }
+  .mediaBar > div:first-child {
+    gap: 6px;
+  }
+  .mediaBar {
+    margin-inline: 13px;
+  }
+  .mediaBar button {
+    letter-spacing: -0.3px;
+  }
+  .tfPage-feed > .tabs button[aria-label] {
+    width: 32px;
+  }
+  .editorBox h2 {
+    font-size: 18px;
+  }
+}

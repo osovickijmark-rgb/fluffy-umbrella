@@ -41,6 +41,8 @@ import {
   LogOut,
 } from "lucide-react";
 import confetti from "canvas-confetti";
+import { Profile, Editor } from "./profile";
+import type { Entry } from "./actions";
 import Studio from "./studio";
 import { FeedHead, Composer } from "./stories";
 import { MessageCircleMore, Forward } from "lucide-react";
@@ -196,7 +198,15 @@ const initial = {
   provider: "",
   likes: [] as number[],
   requests: {} as Record<number, string>,
-  nickname: "Александра",
+  nickname: "Mia Chen",
+  handle: "mia.chen",
+  city: "Токио, Япония",
+  bio: "Ночные прогулки по Токио, стритстайл и плёночные камеры.",
+  portrait: "/0.jpg",
+  banner: "/sky.jpg",
+  photoLikes: [] as string[],
+  unlocked: [] as string[],
+  fanName: "Александра",
   authors: [] as string[],
   follows: [] as number[],
   trialUsed: [] as number[],
@@ -213,10 +223,10 @@ const initial = {
   read: false,
 };
 type Data = typeof initial;
-function Name({ i }: { i: number }) {
+function Name({ i, label }: { i: number; label: string }) {
   return (
     <strong>
-      {people[i]} {i !== 5 && <BadgeCheck className="verified" size={17} />}
+      {label} {i !== 5 && <BadgeCheck className="verified" size={17} />}
     </strong>
   );
 }
@@ -328,7 +338,14 @@ function telegram() {
     }
   ).Telegram?.WebApp;
 }
+const basePeople = people,
+  baseHandles = handles,
+  baseAvatar = avatar,
+  baseBios = bios;
 export default function App() {
+  const [switching, switchRole] = useState(false),
+    [target, buy] = useState<Entry | null>(null),
+    [version, refresh] = useState(0);
   const [offer, setOffer] = useState(false);
 
   const [bioTab, setBioTab] = useState(0);
@@ -348,7 +365,7 @@ export default function App() {
   const [d, setD] = useState(initial),
     [busy, setBusy] = useState(false),
     [ready, setReady] = useState(false),
-    [page, P] = useState("home"),
+    [page, P] = useState("profile"),
     [modal, M] = useState(""),
     [i, I] = useState(0),
     [tab, T] = useState(0),
@@ -359,6 +376,10 @@ export default function App() {
     [, Pic] = useState(""),
     [draft, D] = useState(""),
     [error, E] = useState("");
+  const people = [d.nickname, ...basePeople.slice(1)],
+    handles = [d.handle, ...baseHandles.slice(1)],
+    bios = [d.bio, ...baseBios.slice(1)],
+    avatar = (index: number) => (index === 0 ? d.portrait : baseAvatar(index));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
     history = useRef<{ p: string; i: number; y: number }[]>([]),
     queue = useRef(Promise.resolve());
@@ -369,6 +390,8 @@ export default function App() {
   }
   function apply(u: { name: string; data: unknown }) {
     setD({ ...initial, ...(u.data as Data) });
+    if ((u.data as Data).role === "Фанат" && !location.search && !location.hash)
+      P("home");
 
     setReady(true);
   }
@@ -385,7 +408,7 @@ export default function App() {
         .then(apply)
         .catch(() => {
           local.current = true;
-          apply({ name: "", data: { role: "Фанат" } });
+          apply({ name: "", data: { role: "Creator" } });
         });
     }
     function init() {
@@ -401,6 +424,7 @@ export default function App() {
     const link = Number(
       new URLSearchParams(location.search).get("model") ?? -1,
     );
+    if (location.hash.startsWith("#post-")) P("feed");
     if (ids.includes(link)) {
       P("profile");
       I(link);
@@ -416,6 +440,7 @@ export default function App() {
     if (JSON.stringify(next).length > 840000)
       return toast("Не хватает места. Удалите фото");
     setD(next);
+    if (p.clubs) syncMedia();
     const stored = next.memory ? next : { ...next, messages: {} };
     if (local.current) return remember(stored);
     queue.current = queue.current
@@ -490,6 +515,12 @@ export default function App() {
     E("");
     try {
       await queue.current;
+      if (switching && provider !== "Telegram") {
+        update({ role, provider });
+        switchRole(false);
+        go(role === "Creator" ? "profile" : "home", 0, true);
+        return;
+      }
       if (provider === "Telegram") {
         const u = await auth("Telegram", telegram()?.initData || "");
         if ("error" in u) return E(u.error);
@@ -509,7 +540,8 @@ export default function App() {
           toast("Локальное демо в этой вкладке");
         }
       }
-      window.scrollTo(0, 0);
+      switchRole(false);
+      go(role === "Creator" ? "profile" : "home", 0, true);
     } catch {
       E(
         "Не удалось войти через Telegram. Откройте приложение заново или выберите демо.",
@@ -528,7 +560,7 @@ export default function App() {
     <button className="row person" onClick={() => profile(j)}>
       {av(j)}
       <div>
-        <Name i={j} />
+        <Name i={j} label={people[j]} />
         <small>{sub || "@" + handles[j]}</small>
       </div>
     </button>
@@ -626,27 +658,31 @@ export default function App() {
               "  ·  " +
               (["12 мин", "34 мин"][j] || `${j - 1} ч`),
           )}
-          <button
-            className="quickTwin"
-            aria-label={"Чат с ИИ-двойником " + people[j]}
-            onClick={() => startTwin(j)}
-          >
-            <Sparkles size={16} /> <span>ИИ-чат</span>
-          </button>
-          <button
-            className="follow"
-            onClick={(e) => toggle("follows", j, e.currentTarget)}
-          >
-            {d.follows.includes(j) ? (
-              <>
-                <Check size={14} /> Вы подписаны
-              </>
-            ) : (
-              <>
-                <Plus size={15} /> Подписаться
-              </>
-            )}
-          </button>
+          {!(creator && j === 0) && (
+            <>
+              <button
+                className="quickTwin"
+                aria-label={"Чат с ИИ-двойником " + people[j]}
+                onClick={() => startTwin(j)}
+              >
+                <Sparkles size={16} /> <span>ИИ-чат</span>
+              </button>
+              <button
+                className="follow"
+                onClick={(e) => toggle("follows", j, e.currentTarget)}
+              >
+                {d.follows.includes(j) ? (
+                  <>
+                    <Check size={14} /> Вы подписаны
+                  </>
+                ) : (
+                  <>
+                    <Plus size={15} /> Подписаться
+                  </>
+                )}
+              </button>
+            </>
+          )}
           <button aria-label="Ещё" onClick={() => open("more", j)}>
             <Ellipsis size={21} />
           </button>
@@ -729,11 +765,12 @@ export default function App() {
     twins: "ИИ-двойники",
     search: "Поиск",
     profile: "@" + handles[i],
-    creator: d.role === "Creator" ? "Кабинет креатора" : "Мой профиль",
+    creator: d.role === "Creator" ? "Настройки" : "Мой профиль",
+    stats: "Статистика",
     inbox: "Чаты",
     chat: people[i],
     activity: "Активность",
-    new: "Новая публикация",
+    new: story ? "Новая история" : "Новая публикация",
   };
   const money = (n: number) => n.toFixed(2);
   const matches = ids.filter((j) =>
@@ -798,7 +835,62 @@ export default function App() {
     .sort((a, b) => score(b) - score(a))
     .slice(0, 5);
   const reactions = ["🔥", "🧡", "👏"];
+  const creator = d.role === "Creator";
+  const info = {
+    nickname: d.nickname,
+    handle: d.handle,
+    city: d.city,
+    bio: d.bio,
+    banner: d.banner,
+    portrait: d.portrait,
+  };
+  const unlock = (r: Entry) => {
+    if (!r.price) return open("club", page === "profile" ? i : 0);
+    buy(r);
+    open("unlock");
+  };
+  const syncMedia = () =>
+    setTimeout(() => queue.current.then(() => refresh((n) => n + 1)), 0);
   const sheet: Record<string, ReactNode> = {
+    edit: (
+      <Editor
+        info={info}
+        save={(data) => {
+          if (JSON.stringify({ ...d, ...data }).length > 840000)
+            return toast("Выберите фото меньшего размера");
+          update(data);
+          M("");
+          toast("Профиль сохранён");
+        }}
+      />
+    ),
+    unlock: target && (
+      <>
+        <h2>Открыть публикацию</h2>
+        <p>{target.name} · разовый доступ без подписки</p>
+        <small>Демо-баланс: {money(d.balance)} USDC</small>
+        <button
+          className="primary"
+          onClick={() => {
+            if (target.price > d.balance) return open("topup");
+            if (!d.unlocked.includes(target.id)) {
+              update({
+                balance: d.balance - target.price,
+                unlocked: [...d.unlocked, target.id],
+                log: [`Пост ${target.name} · −${target.price} USDC`, ...d.log],
+              });
+              syncMedia();
+            }
+            M("");
+            toast("Публикация открыта");
+          }}
+        >
+          {target.price > d.balance
+            ? "Пополнить кошелёк"
+            : `Открыть за ${target.price} USDC`}
+        </button>
+      </>
+    ),
     invite: (
       <>
         <h2>Пригласить друзей</h2>
@@ -933,17 +1025,17 @@ export default function App() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          const nickname = String(
+          const fanName = String(
             new FormData(e.currentTarget).get("name"),
           ).trim();
-          if (nickname) {
-            update({ nickname });
+          if (fanName) {
+            update({ fanName });
             M("");
           }
         }}
       >
         <h2>Имя профиля</h2>
-        <input name="name" required maxLength={25} defaultValue={d.nickname} />
+        <input name="name" required maxLength={25} defaultValue={d.fanName} />
         <button className="primary">Сохранить</button>
       </form>
     ),
@@ -1188,25 +1280,62 @@ export default function App() {
       </>
     ),
     topup: (
-      <>
-        <h2>Пополнить демо-баланс</h2>
-        {[25, 50, 100].map((a) => (
-          <button
-            className="line"
-            key={a}
-            onClick={() => {
-              update({
-                balance: d.balance + a,
-                log: [`Пополнение +${a} USDC`, ...d.log],
-              });
-              M("wallet");
-            }}
-          >
-            +{a} USDC
-            <ArrowDownLeft />
-          </button>
-        ))}
-      </>
+      <div className="funding">
+        <h2>Пополнить кошелёк</h2>
+        <small>Сейчас на балансе · {money(d.balance)} USDC</small>
+        <label>
+          Сумма, USDC
+          <input
+            type="number"
+            inputMode="decimal"
+            autoFocus
+            placeholder="0.00"
+            min="1"
+            max="10000"
+            step="0.01"
+            value={amount}
+            onChange={(e) => B(e.target.value)}
+          />
+        </label>
+        <div className="accessPick">
+          {[10, 25, 50, 100].map((n) => (
+            <button
+              key={n}
+              aria-pressed={+amount === n}
+              onClick={() => B(String(n))}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <div className="line">
+          Комиссия <b className="right">0 USDC</b>
+        </div>
+        <div className="line">
+          Итоговый баланс{" "}
+          <b className="right">
+            {money(d.balance + Math.max(0, Number(amount) || 0))} USDC
+          </b>
+        </div>
+        <button
+          className="primary"
+          disabled={
+            !(+amount >= 1 && +amount <= 10000) ||
+            Number((+amount).toFixed(2)) !== +amount
+          }
+          onClick={() => {
+            update({
+              balance: d.balance + Number(amount),
+              log: [`Пополнение +${amount} USDC`, ...d.log],
+            });
+            M("wallet");
+            toast("Баланс пополнен");
+          }}
+        >
+          Пополнить {amount} USDC
+        </button>
+        <small>Демо · от 1 до 10 000 USDC, без реального списания</small>
+      </div>
     ),
     bell: (
       <>
@@ -1288,7 +1417,7 @@ export default function App() {
     ),
   };
   if (!ready) return <div className="skeleton" aria-label="Загрузка ленты" />;
-  if (!d.role)
+  if (!d.role || switching)
     return (
       <Welcome
         inTelegram={inTelegram}
@@ -1297,17 +1426,20 @@ export default function App() {
         error={error}
       />
     );
-  const creator = d.role === "Creator";
+
   return (
     <main className={level >= 20 ? "vipTheme" : ""}>
       <Navigation
+        creator={creator}
+        face={creator ? d.portrait : "/8.jpg"}
+        switchRole={() => switchRole(true)}
         page={page}
         go={(p) => {
           setActivity(0);
           go(p, 0, true);
         }}
         open={open}
-        name={d.nickname}
+        name={creator ? d.nickname : d.fanName}
         level={level}
         balance={d.mask ? "••••" : money(d.balance)}
         unread={!d.read}
@@ -1346,9 +1478,14 @@ export default function App() {
                 </button>
               ))}
               <button
-                className={
-                  "right " + (filter !== "Все форматы" ? "accent" : "")
-                }
+                aria-label="Поиск"
+                className="right"
+                onClick={() => go("search")}
+              >
+                <Search size={21} />
+              </button>
+              <button
+                className={"" + (filter !== "Все форматы" ? "accent" : "")}
                 onClick={() => open("filter")}
                 aria-label="Фильтры"
               >
@@ -1356,21 +1493,21 @@ export default function App() {
               </button>
             </div>
             <FeedHead
-              authors={d.authors}
-              follow={(a, el) => {
-                if (!d.authors.includes(a)) celebrate(el);
-                update({
-                  authors: d.authors.includes(a)
-                    ? d.authors.filter((v) => v !== a)
-                    : [...d.authors, a],
-                });
-              }}
+              key={version}
+              unlock={unlock}
+              face={d.portrait}
+              authors={d.follows.includes(0) ? ["mine"] : []}
+              follow={(_, el) => toggle("follows", 0, el)}
               following={!!tab}
               profile={profile}
-              create={() => {
-                setStory(true);
-                go("new");
-              }}
+              create={
+                creator
+                  ? () => {
+                      setStory(true);
+                      go("new");
+                    }
+                  : undefined
+              }
               models={(tab ? d.follows : [0, 1, 4, 2, 3, 7])
                 .filter((j) => !d.hidden.includes(j))
                 .map((j) => ({
@@ -1423,7 +1560,8 @@ export default function App() {
             )}
           </>
         ) : (
-          page !== "home" && (
+          page !== "home" &&
+          page !== "profile" && (
             <header className="sub">
               <button aria-label="Назад" onClick={back}>
                 <ChevronLeft />
@@ -1541,157 +1679,97 @@ export default function App() {
           </section>
         )}
         {page === "profile" && (
-          <section className="bio">
-            <button
-              className="cover"
-              onClick={() => {
-                setSlide(0);
-                open("photo");
-              }}
-            >
-              <img src={photos[i][0]} alt={people[i]} />
-            </button>
-            <button
-              className="face"
-              onClick={() => {
-                setSlide(0);
-                open("photo");
-              }}
-            >
-              {av(i)}
-            </button>
-            <Name i={i} />
-            <small>@{handles[i]}</small>
-            <p>{bios[i]}</p>
-            <div className="stats">
-              <span>
-                <b>{photos[i].length}</b>Медиа
-              </span>
-              <span>
-                <b>
-                  {(
-                    12840 -
-                    i * 832 +
-                    Number(d.follows.includes(i))
-                  ).toLocaleString("ru")}
-                </b>
-                Подписчики
-              </span>
-              <span>
-                <b>{1248 - i * 72 + Number(d.likes.includes(i))}</b>Лайки
-              </span>
-            </div>
-            <div className="row">
-              <button
-                className={d.follows.includes(i) ? "secondary" : "primary"}
-                onClick={(e) => toggle("follows", i, e.currentTarget)}
-              >
-                {d.follows.includes(i) ? (
-                  <>
-                    <Check />
-                    Вы подписаны
-                  </>
-                ) : (
-                  <>
-                    <Plus />
-                    Подписаться
-                  </>
-                )}
-              </button>
-              <button
-                className="secondary"
-                onClick={() => {
-                  D("");
-                  open("request");
-                }}
-              >
-                <MessageCircle size={18} />
-                Написать
-              </button>
-            </div>
-            <div className="profileTwin">
-              {twinCard(i)}
-              <button className="clubLink" onClick={() => open("club")}>
-                <Crown size={20} />{" "}
-                {member(i)
-                  ? `Клуб до ${expiry(i)}`
-                  : `Клуб · ${clubPrice} USDC за 30 дней`}{" "}
-                <ChevronRight className="right" size={17} />
-              </button>
-            </div>
-            <div className="tabs row bioTabs">
-              {["Публикации", "Эксклюзив", "Обо мне", "Общение"].map(
-                (name, k) => (
-                  <button
-                    key={name}
-                    className={bioTab === k ? "selected" : ""}
-                    onClick={() => setBioTab(k)}
-                  >
-                    {name}
+          <Profile
+            key={i + "-" + version}
+            owner={creator && i === 0}
+            index={i}
+            info={
+              i === 0
+                ? info
+                : {
+                    nickname: people[i],
+                    handle: handles[i],
+                    city: "",
+                    portrait: avatar(i),
+                    banner: photos[i][0],
+                    bio: bios[i],
+                  }
+            }
+            images={photos[i]}
+            open={open}
+            story={() => {
+              setStory(true);
+              go("new");
+            }}
+            tab={bioTab}
+            changeTab={setBioTab}
+            following={d.follows.includes(i)}
+            follow={() => toggle("follows", i)}
+            member={member(i)}
+            unlocked={d.unlocked}
+            unlock={unlock}
+            likedIds={[...d.photoLikes, ...d.likes.map((n) => `sample-${n}-0`)]}
+            like={(id) => {
+              if (id === `sample-${i}-0`) return toggle("likes", i);
+              update({
+                photoLikes: d.photoLikes.includes(id)
+                  ? d.photoLikes.filter((l) => l !== id)
+                  : [...d.photoLikes, id],
+              });
+            }}
+            chat={
+              creator && i === 0 ? (
+                <>
+                  <button className="line" onClick={() => go("inbox")}>
+                    <MessageCircle />
+                    Мои чаты
+                    <ChevronRight />
                   </button>
-                ),
-              )}
-            </div>
-            {bioTab === 1 ? (
-              member(i) ? (
-                <img
-                  className="exclusive"
-                  src={photos[i].at(-1)}
-                  alt={people[i]}
-                />
+                  <button className="line" onClick={() => go("creator")}>
+                    <Sparkles />
+                    Настроить ИИ-двойника
+                    <ChevronRight />
+                  </button>
+                </>
               ) : (
-                <button className="locked" onClick={() => open("club")}>
-                  <img src={avatar(i)} alt="" />
-                  <LockKeyhole />
-                  Вступить в клуб · 9 USDC
-                </button>
-              )
-            ) : bioTab === 2 ? (
-              <div className="intro">
-                <p>{bios[i]}</p>
-                <button
-                  className="secondary"
-                  onClick={() => {
-                    startTwin(i);
-                    D(prompts[i][0]);
-                  }}
-                >
-                  {prompts[i][0]} <ArrowRight size={16} />
-                </button>
-              </div>
-            ) : bioTab === 0 ? (
-              <div className="profilepost">{post(i)}</div>
-            ) : (
-              <>
-                <div className="grid3">
-                  {[MessageSquare, Mic, Camera].map((Icon, j) => (
-                    <button
-                      key={j}
-                      onClick={() => {
-                        go("chat");
-                        D(j ? "Хочу заказать: " + formats[j] + " — " : "");
-                      }}
-                    >
-                      <Icon />
-                      {formats[j]}
+                <>
+                  {twinCard(i)}
+                  <button className="clubLink" onClick={() => open("club")}>
+                    <Crown />
+                    {member(i)
+                      ? `Клуб до ${expiry(i)}`
+                      : "Вступить в клуб · 9 USDC за 30 дней"}
+                  </button>{" "}
+                  <div className="grid3">
+                    {[MessageSquare, Mic, Camera].map((Icon, j) => (
+                      <button
+                        key={j}
+                        onClick={() => {
+                          go("chat");
+                          D(j ? "Хочу заказать: " + formats[j] + " — " : "");
+                        }}
+                      >
+                        <Icon />
+                        {formats[j]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="card VIP">
+                    <h2>
+                      <Crown /> VIP-слот
+                    </h2>
+                    <p>Живое общение с моделью · 2 из 5 мест</p>
+                    <small>
+                      {d.bids[i] ? "Ваша ставка" : "Текущая ставка"}: {bid} USDC
+                    </small>
+                    <button className="primary" onClick={() => open("bid")}>
+                      Сделать ставку
                     </button>
-                  ))}
-                </div>
-                <div className="card VIP">
-                  <h2>
-                    <Crown /> VIP-слот
-                  </h2>
-                  <p>Живое общение с моделью · 2 из 5 мест</p>
-                  <small>
-                    {d.bids[i] ? "Ваша ставка" : "Текущая ставка"}: {bid} USDC
-                  </small>
-                  <button className="primary" onClick={() => open("bid")}>
-                    Сделать ставку
-                  </button>
-                </div>
-              </>
-            )}
-          </section>
+                  </div>
+                </>
+              )
+            }
+          />
         )}
         {page === "inbox" && (
           <section>
@@ -1726,7 +1804,7 @@ export default function App() {
                       >
                         {av(j)}
                         <div className="person">
-                          <Name i={j} />
+                          <Name i={j} label={people[j]} />
                           <small>{d.messages[j].at(-1)}</small>
                         </div>
                         <ChevronRight />
@@ -1791,7 +1869,9 @@ export default function App() {
               Это не личная переписка с автором. В демо используются готовые
               ответы.
             </small>
-            {response(`Привет, ${d.nickname}! ${bios[i]} О чём поговорим?`)}
+            {response(
+              `Привет, ${creator ? d.nickname : d.fanName}! ${bios[i]} О чём поговорим?`,
+            )}
             {d.messages[i]?.map((s, k) => (
               <div key={k}>
                 <p className="bubble mine">{s}</p>
@@ -1847,11 +1927,11 @@ export default function App() {
             )}
           </section>
         )}
-        {page === "new" && (
+        {page === "new" && creator && (
           <Composer
             story={story}
             done={() => {
-              go("feed", 0, true);
+              go(story ? "feed" : "profile", 0, true);
               toast("Опубликовано");
             }}
           />
@@ -1899,11 +1979,53 @@ export default function App() {
             )}
           </section>
         )}
+        {page === "stats" && creator && (
+          <section>
+            {" "}
+            <div className="card VIP">
+              <small>Баланс к выводу · Демо</small>
+              <h1>{money(d.earnings)} USDC</h1>
+              <button
+                className="primary"
+                disabled={!d.earnings}
+                onClick={() => open("withdraw")}
+              >
+                Вывести мгновенно <ArrowUpRight />
+              </button>
+            </div>
+            <h3>
+              <ChartNoAxesCombined /> За месяц
+            </h3>
+            <div className="bars" aria-label="Демо-доход по неделям">
+              {[560, 780, 620, 900].map((v, k) => (
+                <div key={k} style={{ height: v / 9 + "%" }}>
+                  {v}
+                </div>
+              ))}
+            </div>
+            <small>Демо · доход по неделям, USDC</small>
+            <div className="grid3">
+              {["Доход, USDC", "Активные фанаты", "Генерации"].map((s, k) => (
+                <div key={s}>
+                  <b>{["2 860", "342", "1 786"][k]}</b>
+                  {s}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         {page === "creator" && (
           <section>
-            <button className="line row" onClick={() => open("name")}>
-              <img className="avatar" src="/8.jpg" alt="" />
-              {d.nickname}
+            <button
+              className="line row"
+              onClick={() => open(creator ? "edit" : "name")}
+            >
+              <img
+                className="avatar"
+                src={creator ? d.portrait : "/8.jpg"}
+                alt=""
+              />
+              {creator ? d.nickname : d.fanName}
               <Settings2 className="right" />
             </button>
             {!creator && (
@@ -1946,7 +2068,7 @@ export default function App() {
               onClick={async () => {
                 if (
                   !confirm(
-                    "Удалить демопрофиль, включая подписки и историю чатов, и перейти к выбору роли? Посты и истории останутся в этом браузере.",
+                    "Удалить демопрофиль, включая подписки и историю чатов, и перейти к выбору роли? Все посты и истории будут удалены.",
                   )
                 )
                   return;
@@ -2002,38 +2124,11 @@ export default function App() {
                   Активность
                   <ChevronRight />
                 </button>
-                <div className="card VIP">
-                  <small>Баланс к выводу · Демо</small>
-                  <h1>{money(d.earnings)} USDC</h1>
-                  <button
-                    className="primary"
-                    disabled={!d.earnings}
-                    onClick={() => open("withdraw")}
-                  >
-                    Вывести мгновенно <ArrowUpRight />
-                  </button>
-                </div>
-                <h3>
-                  <ChartNoAxesCombined /> За месяц
-                </h3>
-                <div className="bars" aria-label="Демо-доход по неделям">
-                  {[560, 780, 620, 900].map((v, k) => (
-                    <div key={k} style={{ height: v / 9 + "%" }}>
-                      {v}
-                    </div>
-                  ))}
-                </div>
-                <small>Демо · доход по неделям, USDC</small>
-                <div className="grid3">
-                  {["Доход, USDC", "Активные фанаты", "Генерации"].map(
-                    (s, k) => (
-                      <div key={s}>
-                        <b>{["2 860", "342", "1 786"][k]}</b>
-                        {s}
-                      </div>
-                    ),
-                  )}
-                </div>
+                <button className="line" onClick={() => go("stats")}>
+                  <ChartNoAxesCombined />
+                  Статистика
+                  <ChevronRight />
+                </button>
                 <Studio
                   p={d.twin}
                   nick={d.nickname}

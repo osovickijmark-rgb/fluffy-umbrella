@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from "react";
 import {
   House,
+  ChartNoAxesCombined,
+  Repeat2,
   Search,
   PanelsTopLeft,
   MessagesSquare,
@@ -39,6 +41,9 @@ export const groups = ["Бесплатный доступ", "Скидки", "Н�
 
 type Links = { go: (p: string) => void; open: (m: string) => void };
 export function Navigation({
+  creator,
+  face,
+  switchRole,
   page,
   go,
   open,
@@ -50,6 +55,9 @@ export function Navigation({
   following,
   level,
 }: Links & {
+  creator: boolean;
+  face: string;
+  switchRole: () => void;
   page: string;
   name: string;
   balance: string;
@@ -75,11 +83,13 @@ export function Navigation({
   const links = [
     ["home", "Главная", House],
     ["feed", "Лента", PanelsTopLeft],
-    ["search", "Поиск", Search],
+    creator
+      ? (["new", "Создать", Plus] as const)
+      : (["search", "Поиск", Search] as const),
     ["inbox", "Чаты", MessageCircle],
   ] as const;
   const menu = [
-    ["Мой профиль", CircleUserRound, () => go("creator")],
+    ["Мой профиль", CircleUserRound, () => go(creator ? "profile" : "creator")],
     ["Кошелёк", Wallet, () => open("wallet")],
     ["Коллекция", Bookmark, () => go("saved")],
     ["Подписки", UsersRound, following],
@@ -88,12 +98,17 @@ export function Navigation({
     ["Активность", Activity, () => go("activity")],
     ["Скидки", Percent, () => go("group1")],
     ["Пригласить друзей", Gift, () => open("invite")],
-    ["Создать пост", SquarePen, create],
+    ["Статистика", ChartNoAxesCombined, () => go("stats")],
+    ["Сменить роль", Repeat2, switchRole],
     ["Настройки профиля", Settings, () => go("creator")],
   ] as const;
   return (
     <>
-      <div className={"tfTop " + (page === "home" ? "" : "inside")}>
+      <div
+        className={
+          "tfTop " + (page === "home" || page === "profile" ? "" : "inside")
+        }
+      >
         <div className="tfBar">
           <button
             aria-label="Twinfy"
@@ -111,14 +126,14 @@ export function Navigation({
                     ? "page"
                     : undefined
                 }
-                onClick={() => go(id)}
+                onClick={() => (id === "new" ? create() : go(id))}
               >
                 <Icon size={21} />
                 {text}
               </button>
             ))}
             <button className="tfMobile" onClick={() => set(true)}>
-              <img src="/8.jpg" alt="" />
+              <img src={face} alt="" />
               Меню
             </button>
           </div>
@@ -140,7 +155,7 @@ export function Navigation({
               className="tfAccount"
               onClick={() => set(true)}
             >
-              <img src="/8.jpg" alt="" />
+              <img src={face} alt="" />
               <ChevronDown size={17} />
             </button>
           </div>
@@ -155,26 +170,28 @@ export function Navigation({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="tfIdentity">
-              <img src="/8.jpg" alt="" />
+              <img src={face} alt="" />
               <b>{name}</b>
               <button aria-label="Закрыть" onClick={() => set(false)}>
                 <X />
               </button>
             </div>
-            {menu.map(([label, Icon, action], k) => (
-              <button
-                key={label}
-                onClick={() => {
-                  set(false);
-                  action();
-                }}
-              >
-                <Icon size={22} />
-                {label}
-                {k === 1 && <span>{balance} USDC</span>}
-                {k === 4 && <span>{level}</span>}
-              </button>
-            ))}
+            {menu
+              .filter(([label]) => creator || label !== "Статистика")
+              .map(([label, Icon, action], k) => (
+                <button
+                  key={label}
+                  onClick={() => {
+                    set(false);
+                    action();
+                  }}
+                >
+                  <Icon size={22} />
+                  {label}
+                  {k === 1 && <span>{balance} USDC</span>}
+                  {k === 4 && <span>{level}</span>}
+                </button>
+              ))}
             <button
               className="tfCredit"
               onClick={() => {

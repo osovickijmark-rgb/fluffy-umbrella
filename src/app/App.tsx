@@ -45,7 +45,15 @@ import Studio from "./studio";
 import { FeedHead, Composer } from "./stories";
 import { MessageCircleMore, Forward } from "lucide-react";
 import { load, save, logout, demo, auth } from "./actions";
-import Welcome, { Logo } from "./welcome";
+import Welcome from "./welcome";
+import Discovery, {
+  Navigation,
+  groups,
+  trials,
+  days,
+  discount,
+} from "./discovery";
+import { Gem, Trophy } from "lucide-react";
 const people = [
   "Mia Chen",
   "Sofia Ray",
@@ -112,7 +120,7 @@ const photos = ids.map((j) =>
       : [avatar(j)],
 );
 const formats = ["Чат", "Голосовые", "Кастомные фото"];
-const clubPrice = 9;
+
 const trialLimit = 3;
 const prompts = [
   [
@@ -190,7 +198,8 @@ const initial = {
   requests: {} as Record<number, string>,
   nickname: "Александра",
   authors: [] as string[],
-  follows: [1, 3],
+  follows: [] as number[],
+  trialUsed: [] as number[],
   hidden: [] as number[],
   comments: {} as Record<number, string[]>,
   messages: {} as Record<number, string[]>,
@@ -320,6 +329,8 @@ function telegram() {
   ).Telegram?.WebApp;
 }
 export default function App() {
+  const [offer, setOffer] = useState(false);
+
   const [bioTab, setBioTab] = useState(0);
   const [story, setStory] = useState(false),
     [activity, setActivity] = useState(0),
@@ -430,7 +441,7 @@ export default function App() {
         startVelocity: 26,
         ticks: 85,
         scalar: 0.75,
-        colors: ["#ff6415", "#ffb727", "#ff4872", "#a260ff"],
+        colors: ["#35e970", "#90ffad", "#12af62", "#151515"],
         disableForReducedMotion: true,
         zIndex: 1000,
       });
@@ -467,6 +478,7 @@ export default function App() {
     requestAnimationFrame(() => window.scrollTo(0, a?.y || 0));
   }
   function open(m: string, j = i) {
+    setOffer(false);
     I(j);
     B("");
     E("");
@@ -595,7 +607,7 @@ export default function App() {
             ? "Клуб до " + expiry(j)
             : `Бесплатно: ${remaining(j)} из ${trialLimit}`}
         </p>
-        <img src="/bot.webp" alt="" />
+
         <button onClick={() => startTwin(j)}>
           {d.messages[j]?.length ? "К диалогу" : "Познакомиться с двойником"}{" "}
           <ArrowRight size={16} />
@@ -707,13 +719,18 @@ export default function App() {
       (filter === "Все форматы" ||
         (filter === "Галереи") === photos[j].length > 1),
   );
+  const clubPrice =
+    modal === "club" && offer
+      ? Number((9 * (1 - discount(i) / 100)).toFixed(2))
+      : 9;
+  const group = groups.findIndex((_, j) => page === `group${j}`);
   const title: Record<string, string> = {
     saved: "Сохранённое",
     twins: "ИИ-двойники",
     search: "Поиск",
     profile: "@" + handles[i],
     creator: d.role === "Creator" ? "Кабинет креатора" : "Мой профиль",
-    inbox: "Сообщения",
+    inbox: "Чаты",
     chat: people[i],
     activity: "Активность",
     new: "Новая публикация",
@@ -782,40 +799,31 @@ export default function App() {
     .slice(0, 5);
   const reactions = ["🔥", "🧡", "👏"];
   const sheet: Record<string, ReactNode> = {
-    account: (
+    invite: (
       <>
-        <h2>{d.nickname}</h2>
-        <button className="line" onClick={() => go("creator")}>
-          Мой профиль <UserRound />
-        </button>
-        <button className="line" onClick={() => go("saved")}>
-          Сохранённое <Bookmark />
-        </button>
-        <button className="line" onClick={() => go("activity")}>
-          Активность <Activity />
-        </button>
-        <button className="line" onClick={() => open("level")}>
-          Мой уровень <Crown />
-        </button>
+        <h2>Пригласить друзей</h2>
+        <p>Отправьте друзьям ссылку на Twinfy.</p>
         <button
-          className="line"
-          onClick={() => {
-            setStory(false);
-            go("new");
+          className="primary"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(location.origin);
+              toast("Ссылка скопирована");
+              M("");
+            } catch {
+              prompt("Ссылка", location.origin);
+            }
           }}
         >
-          Создать пост <Plus />
+          <Copy /> Скопировать ссылку
         </button>
-        <a href="/Twinfy.zip" download className="line">
-          Скачать ZIP <Download />
-        </a>
       </>
     ),
     club: (
       <>
         <h2>Клуб {people[i]}</h2>
         <div className="clubOffer">
-          <img src="/icon1.webp" alt="" />
+          <Crown size={35} />
           <b>Безлимитный чат</b>
           <p>С ИИ-двойником {people[i]}, не с автором лично</p>
         </div>
@@ -850,6 +858,7 @@ export default function App() {
                   if (member(i) || d.balance < clubPrice) return;
                   update({
                     clubs: { ...d.clubs, [i]: Date.now() + 30 * 86400000 },
+                    follows: Array.from(new Set([...d.follows, i])),
                     balance: d.balance - clubPrice,
                     log: [`Клуб ${people[i]} · −${clubPrice} USDC`, ...d.log],
                   });
@@ -958,13 +967,7 @@ export default function App() {
               toast("Спасибо за поддержку!");
             }}
           >
-            <img
-              width="42"
-              src={
-                a === 5 ? "/nav4.webp" : a === 10 ? "/icon1.webp" : "/nav7.webp"
-              }
-              alt=""
-            />
+            {a === 5 ? <Heart /> : a === 10 ? <Gem /> : <Trophy />}
             {a === 5 ? "Сердце" : a === 10 ? "Кристалл" : "Кубок"} · {a} USDC
             <ArrowRight />
           </button>
@@ -1297,44 +1300,40 @@ export default function App() {
   const creator = d.role === "Creator";
   return (
     <main className={level >= 20 ? "vipTheme" : ""}>
-      <div className="mast">
-        <div className="mastGrid">
-          <button className="wordmark" onClick={() => go("home", 0, true)}>
-            <Logo />
-          </button>
-          <button className="finder" onClick={() => go("search")}>
-            <Search size={20} />
-            <span>Поиск креаторов</span>
-          </button>
-          <div className="row tools">
-            <button className="cash" onClick={() => open("wallet")}>
-              <img src="/nav6.webp" alt="Кошелёк" />
-              <span>{d.mask ? "••••" : money(d.balance)} USDC</span>
-            </button>
-            <button
-              className="bell"
-              aria-label="Уведомления"
-              onClick={() => {
-                update({ read: true });
-                open("bell");
-              }}
-            >
-              <Bell size={23} />
-              {!d.read && <i />}
-            </button>
-            <button
-              className={"userpic rank" + rank[0]}
-              aria-label="Мой профиль"
-              onClick={() => open("account")}
-            >
-              <img className="avatar" src="/8.jpg" alt="" />
-              <ChevronDown size={16} />
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="center" key={page}>
-        {page === "home" ? (
+      <Navigation
+        page={page}
+        go={(p) => {
+          setActivity(0);
+          go(p, 0, true);
+        }}
+        open={open}
+        name={d.nickname}
+        level={level}
+        balance={d.mask ? "••••" : money(d.balance)}
+        unread={!d.read}
+        notify={() => {
+          update({ read: true });
+          open("bell");
+        }}
+        create={() => {
+          setStory(false);
+          go("new");
+        }}
+        following={() => {
+          setActivity(1);
+          go("activity");
+        }}
+      />
+      <div
+        className={
+          "center " +
+          (page === "home" || group >= 0 ? "wide" : "") +
+          " tfPage-" +
+          page
+        }
+        key={page}
+      >
+        {page === "feed" ? (
           <>
             <div className="tabs row">
               {["Для вас", "Подписки"].map((t, j) => (
@@ -1424,26 +1423,65 @@ export default function App() {
             )}
           </>
         ) : (
-          <header className="sub">
-            <button aria-label="Назад" onClick={back}>
-              <ChevronLeft />
-            </button>
-            <h2>{title[page]}</h2>
-            {page === "profile" && (
-              <button className="right" onClick={() => open("share")}>
-                <Send size={21} />
+          page !== "home" && (
+            <header className="sub">
+              <button aria-label="Назад" onClick={back}>
+                <ChevronLeft />
               </button>
-            )}
-          </header>
+              <h2>{groups[group] || title[page]}</h2>
+              {page === "profile" && (
+                <button className="right" onClick={() => open("share")}>
+                  <Send size={21} />
+                </button>
+              )}
+            </header>
+          )
+        )}
+        {(page === "home" || group >= 0) && (
+          <Discovery
+            group={group}
+            names={people}
+            handles={handles}
+            avatar={avatar}
+            profile={profile}
+            follows={d.follows}
+            follow={(j, el) => toggle("follows", j, el)}
+            member={member}
+            used={d.trialUsed}
+            go={(p) => {
+              if (p === "feed") {
+                T(1);
+                F("Все форматы");
+              }
+              go(p);
+            }}
+            deal={(j, discounted) => {
+              open("club", j);
+              setOffer(discounted);
+            }}
+            trial={(j) => {
+              if (member(j) || d.trialUsed.includes(j)) return;
+              update({
+                trialUsed: [...d.trialUsed, j],
+                clubs: {
+                  ...d.clubs,
+                  [j]: Date.now() + days[trials.indexOf(j)] * 86400000,
+                },
+                follows: Array.from(new Set([...d.follows, j])),
+              });
+              celebrate();
+              toast("Пробный доступ открыт · " + people[j]);
+            }}
+          />
         )}
         {page === "saved" &&
           (d.saved.length ? (
             d.saved.map(post)
           ) : (
             <section className="empty">
-              <img src="/icon1.webp" width="92" alt="" />
+              <Bookmark size={50} />
               <h2>Здесь будут ваши закладки</h2>
-              <button className="primary" onClick={() => go("home")}>
+              <button className="primary" onClick={() => go("feed")}>
                 К ленте
               </button>
             </section>
@@ -1451,7 +1489,7 @@ export default function App() {
         {page === "twins" && (
           <section>
             <div className="intro">
-              <img src="/bot.webp" width="130" alt="" />
+              <Sparkles size={38} />
               <h2>Выберите ИИ-двойника</h2>
               <p>
                 Демо-диалоги с цифровыми версиями креаторов. Ответы подготовлены
@@ -1658,51 +1696,63 @@ export default function App() {
         {page === "inbox" && (
           <section>
             {!chats.length && !requests.length && (
-              <div className="empty">
-                <MessageCirclePlus />
-                <h2>Начните общение</h2>
-                <p>Найдите автора и отправьте запрос</p>
+              <div className="tfNoChat">
+                <img src="/nav2.webp" alt="" />
+                <h2>У вас пока нет чатов</h2>
+                <p>Найдите автора и начните общение!</p>
+                <button className="tfBlack" onClick={() => go("twins")}>
+                  Найти авторов
+                </button>
               </div>
             )}
-            <input
-              placeholder="Найти автора по имени или @username"
-              value={q}
-              onChange={(e) => Q(e.target.value)}
-            />
-            {!q && chats.length > 0 && (
+            {(chats.length > 0 || requests.length > 0) && (
               <>
-                <h3>Диалоги с двойниками</h3>
-                {chats.map((j) => (
-                  <button
-                    key={j}
-                    className="line row"
-                    onClick={() => {
-                      D("");
-                      go("chat", j);
-                    }}
-                  >
-                    {av(j)}
-                    <div className="person">
-                      <Name i={j} />
-                      <small>{d.messages[j].at(-1)}</small>
+                <input
+                  placeholder="Найти автора по имени или @username"
+                  value={q}
+                  onChange={(e) => Q(e.target.value)}
+                />
+                {!q && chats.length > 0 && (
+                  <>
+                    <h3>Диалоги с двойниками</h3>
+                    {chats.map((j) => (
+                      <button
+                        key={j}
+                        className="line row"
+                        onClick={() => {
+                          D("");
+                          go("chat", j);
+                        }}
+                      >
+                        {av(j)}
+                        <div className="person">
+                          <Name i={j} />
+                          <small>{d.messages[j].at(-1)}</small>
+                        </div>
+                        <ChevronRight />
+                      </button>
+                    ))}
+                  </>
+                )}
+                <h3>{q ? "Результаты" : "Авторы"}</h3>
+                {!matches.length && <small>Никого не найдено</small>}
+                {matches
+                  .sort(
+                    (a, b) => Number(!!d.requests[b]) - Number(!!d.requests[a]),
+                  )
+                  .map((j) => (
+                    <div className="line row" key={j}>
+                      {person(j)}
+                      <button
+                        className="follow"
+                        onClick={() => open("request", j)}
+                      >
+                        {d.requests[j] ? "Запрос создан" : "Запросить общение"}
+                      </button>
                     </div>
-                    <ChevronRight />
-                  </button>
-                ))}
+                  ))}
               </>
             )}
-            <h3>{q ? "Результаты" : "Авторы"}</h3>
-            {!matches.length && <small>Никого не найдено</small>}
-            {matches
-              .sort((a, b) => Number(!!d.requests[b]) - Number(!!d.requests[a]))
-              .map((j) => (
-                <div className="line row" key={j}>
-                  {person(j)}
-                  <button className="follow" onClick={() => open("request", j)}>
-                    {d.requests[j] ? "Запрос создан" : "Запросить общение"}
-                  </button>
-                </div>
-              ))}
           </section>
         )}
         {page === "chat" && (
@@ -1801,7 +1851,7 @@ export default function App() {
           <Composer
             story={story}
             done={() => {
-              go("home", 0, true);
+              go("feed", 0, true);
               toast("Опубликовано");
             }}
           />
@@ -1995,120 +2045,6 @@ export default function App() {
           </section>
         )}
       </div>
-      <aside className="rail">
-        <nav>
-          {[
-            "home",
-            "search",
-            "inbox",
-            "twins",
-            "activity",
-            "saved",
-            "creator",
-          ].map((p, k) => (
-            <button
-              key={p}
-              className={
-                (page === p || (p === "twins" && page === "chat")
-                  ? "active "
-                  : "") + p
-              }
-              onClick={() => {
-                if (p === "activity") setActivity(0);
-                go(p, 0, true);
-              }}
-            >
-              <img
-                className="menuArt"
-                src={
-                  [
-                    "/nav0.webp",
-                    "/nav1.webp",
-                    "/nav2.webp",
-                    "/bot.webp",
-                    "/nav4.webp",
-                    "/icon1.webp",
-                    "/nav5.webp",
-                  ][k]
-                }
-                alt=""
-              />
-              {
-                [
-                  "Лента",
-                  "Обзор",
-                  "Сообщения",
-                  "ИИ-двойники",
-                  "Активность",
-                  "Сохранённое",
-                  "Профиль",
-                ][k]
-              }
-            </button>
-          ))}
-        </nav>
-        <button
-          className="primary createPost"
-          onClick={() => {
-            setStory(false);
-            go("new");
-          }}
-        >
-          <Plus size={21} /> Создать пост
-        </button>
-        <div className="railLevel">{levelCard}</div>
-        <a className="zip" href="/Twinfy.zip" download>
-          <Download size={16} /> Скачать ZIP
-        </a>
-      </aside>
-      <aside className="extra">
-        {page !== "twins" && (
-          <div className="robotCard">
-            <h3>ИИ-двойники</h3>
-            <p>
-              Общайтесь с ИИ-копиями
-              <br />
-              любимых креаторов
-            </p>
-            <button onClick={() => go("twins")}>
-              Попробовать <ArrowRight size={16} />
-            </button>
-            <img src="/bot.webp" alt="" />
-          </div>
-        )}
-        <div className="suggest">
-          <h3>
-            Рекомендации
-            <button className="right" onClick={() => go("search")}>
-              Все <ChevronRight size={16} />
-            </button>
-          </h3>
-          {!suggestions.length && <small>Новых рекомендаций пока нет</small>}
-          {suggestions.map((j) => (
-            <div className="row" key={j}>
-              {person(j)}
-              <button
-                aria-label={
-                  (d.follows.includes(j)
-                    ? "Отписаться от "
-                    : "Подписаться на ") + people[j]
-                }
-                className="round"
-                onClick={(e) => toggle("follows", j, e.currentTarget)}
-              >
-                {d.follows.includes(j) ? <Check /> : <Plus />}
-              </button>
-            </div>
-          ))}
-        </div>
-        <button className="walletTile" onClick={() => open("wallet")}>
-          <img src="/nav6.webp" width="52" alt="" />
-          <span>
-            Кошелёк<small>{d.mask ? "••••" : money(d.balance)} USDC</small>
-          </span>
-          <ChevronRight className="right" />
-        </button>
-      </aside>
       {modal && (
         <div
           className={"veil " + (modal === "photo" ? "viewer" : "")}

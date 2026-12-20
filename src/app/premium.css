@@ -8,7 +8,7 @@ main {
   --ink: #202027;
   --edge: #ebebef;
   --muted: #858590;
-  --tint: #fff0e6;
+  --tint: #e8fcef;
   --layout: 220px minmax(0, 650px) 314px;
   --space: 28px;
   --side: 24px;
@@ -77,7 +77,7 @@ main {
 .tools .cash {
   font-size: 14px;
   border-radius: 30px;
-  background: #fff3ea;
+  background: #ecfdf2;
   padding: 8px 14px;
   gap: 8px;
   font-weight: 800;
@@ -116,21 +116,21 @@ nav button {
   font-weight: 700;
 }
 nav button.active {
-  background: #ffeadb;
-  color: #f35c0c;
-  box-shadow: inset 0 0 0 1px #ffe2cd;
+  background: #dffbe8;
+  color: #1aa147;
+  box-shadow: inset 0 0 0 1px #d2fae0;
 }
 .menuArt {
   width: 33px;
   height: 33px;
-  filter: drop-shadow(0 3px 3px #b8420014);
+  filter: drop-shadow(0 3px 3px #0d793214);
 }
 main .primary,
 .robotCard button {
-  background: linear-gradient(105deg, #ff8036, #ff5f10);
+  background: linear-gradient(105deg, #17cb54, #14b24a);
   color: white;
   font-weight: 800;
-  box-shadow: 0 6px 14px #ff671b24;
+  box-shadow: 0 6px 14px #15b94d24;
 }
 main .createPost {
   margin: 22px 0 24px;
@@ -154,8 +154,8 @@ main .createPost {
 .rail .level {
   padding: 17px 15px;
   min-height: 132px;
-  background: linear-gradient(110deg, #fff7ef, #ffe6d3);
-  border: 1px solid #ffe2ca;
+  background: linear-gradient(110deg, #f1fdf5, #d7fbe3);
+  border: 1px solid #cffade;
   gap: 4px;
 }
 .rail .level img {
@@ -167,7 +167,7 @@ main .createPost {
 }
 .rail .level span,
 .rail .level small {
-  color: #916449;
+  color: #3b6549;
 }
 .rail .level progress {
   width: 58%;
@@ -213,7 +213,7 @@ main .createPost {
   width: auto;
 }
 .stories button .storyRing:not(.watched, .plain) {
-  background: linear-gradient(135deg, #ffc049, #ff681b 45%, #ff4b38);
+  background: linear-gradient(135deg, #18d759, #15b94d 45%, #ff4b38);
 }
 .storyRing i {
   top: auto;
@@ -281,7 +281,7 @@ article p {
   height: 62px;
 }
 .actions .gift {
-  background: #fff1e7;
+  background: #e9fdf0;
   padding: 8px 13px;
   border-radius: 20px;
 }
@@ -295,7 +295,7 @@ article p {
   color: white;
   width: 90px;
   height: 90px;
-  filter: drop-shadow(0 4px 16px #992e0066);
+  filter: drop-shadow(0 4px 16px #0b652a66);
 }
 @keyframes heart {
   0% {
@@ -336,9 +336,9 @@ article p {
   overflow: hidden;
   padding: 20px;
   background:
-    radial-gradient(circle at 98% 80%, #ffbe8a, transparent 58%),
-    linear-gradient(125deg, #fff2e7, #ffdfc7);
-  border: 1px solid #ffdfc8;
+    radial-gradient(circle at 98% 80%, #96f3b6, transparent 58%),
+    linear-gradient(125deg, #e9fdf0, #cdf9dc);
+  border: 1px solid #cdfadc;
 }
 .robotCard h3 {
   font-size: 21px;
@@ -349,7 +349,7 @@ article p {
 .robotCard p {
   font-size: 13px;
   font-weight: 570;
-  color: #705142;
+  color: #344e3d;
   line-height: 1.55;
   margin: 6px 0 15px;
 }
@@ -365,7 +365,7 @@ article p {
   right: -1%;
   top: 10%;
   z-index: -1;
-  filter: drop-shadow(0 10px 8px #b345082b);
+  filter: drop-shadow(0 10px 8px #1276342b);
   transition: transform 0.35s;
 }
 .robotCard:hover img {
@@ -417,7 +417,7 @@ article p {
   font-size: 14px;
 }
 .bio .face {
-  outline: 3px solid #ff7a30;
+  outline: 3px solid #16c752;
 }
 .profileTwin .twinSpot img {
   max-height: 95%;
@@ -655,7 +655,7 @@ article p {
 }
 .bio .face {
   border-radius: 50%;
-  box-shadow: 0 4px 16px #ed5a1844;
+  box-shadow: 0 4px 16px #1ea04a44;
 }
 .bio .face img {
   border: 4px solid white;
@@ -687,7 +687,7 @@ article p {
   accent-color: var(--lime);
 }
 .listen {
-  color: #de580f;
+  color: #1a9343;
   font-weight: 700;
   gap: 6px;
   margin-top: 7px;
@@ -699,13 +699,13 @@ article p {
   background: radial-gradient(
     circle at 28% 28%,
     #fff,
-    #ffb878 18%,
-    #ff681b 47%,
-    #ef5312 65%,
-    #ffb876 85%
+    #86f2aa 18%,
+    #15b94d 47%,
+    #1c9f49 65%,
+    #84f1a9 85%
   );
   box-shadow:
-    0 6px 22px #ff681b44,
+    0 6px 22px #15b94d44,
     inset 0 0 4px #fff;
 }
 .pulse {
@@ -715,24 +715,24 @@ article p {
   to {
     transform: scale(1.14);
     box-shadow:
-      0 0 0 8px #ff681b22,
-      0 0 28px #ff681b88;
+      0 0 0 8px #15b94d22,
+      0 0 28px #15b94d88;
   }
 }
 .plastic {
   padding: 22px;
   border-radius: 22px;
   background:
-    radial-gradient(ellipse at 100% 10%, #ffdf9988, transparent 50%),
+    radial-gradient(ellipse at 100% 10%, #a3f5bf88, transparent 50%),
     repeating-radial-gradient(
       circle at 110% 110%,
       transparent 0 8px,
       #fff2 9px 10px
     ),
-    linear-gradient(120deg, #ff9446, #ff590b);
+    linear-gradient(120deg, #18d658, #13af48);
   color: white;
   font-weight: 800;
-  box-shadow: 0 10px 18px #f7621825;
+  box-shadow: 0 10px 18px #19ad4b25;
   margin-bottom: 20px;
 }
 .plastic .row {
@@ -746,11 +746,11 @@ article p {
   justify-content: flex-start;
 }
 .userpic:not(.rank1) img {
-  outline: 3px solid #fb7d27;
+  outline: 3px solid #18bb50;
   outline-offset: 2px;
 }
 .vipTheme .mast {
-  background: linear-gradient(110deg, #fff, #fff0da);
+  background: linear-gradient(110deg, #fff, #defbe8);
 }
 .bars {
   display: flex;
@@ -760,7 +760,7 @@ article p {
   margin: 12px 0;
 }
 .bars div {
-  background: linear-gradient(#ff9952, #ff681b);
+  background: linear-gradient(#19dd5c, #15b94d);
   color: white;
   flex: 1;
   text-align: center;

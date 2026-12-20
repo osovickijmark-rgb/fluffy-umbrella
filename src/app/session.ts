@@ -1,21 +1,91 @@
 "use server";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { eq, inArray, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { social, profiles, media } from "@/db/schema";
+const cookieName = "twinfy_session";
+const token = process.env.TELEGRAM_BOT_TOKEN;
+const options = { httpOnly: true, sameSite: "lax" as const, path: "/" };
+function signature(payload: string) {
+  return createHmac("sha256", token!)
+    .update("twinfy-session:" + payload)
+    .digest("hex");
+}
 async function key() {
   const jar = await cookies();
-  let id = jar.get("twinfy_session")?.value;
-  if (!id || !/^[a-f0-9-]{36}$/.test(id)) {
-    id = crypto.randomUUID();
-    jar.set("twinfy_session", id, {
-      httpOnly: true,
-      sameSite: "lax",
-      maxAge: 2592000,
-      path: "/",
-    });
+  const raw = jar.get(cookieName)?.value || "";
+  if (token) {
+    const [id, expiry, mac] = raw.split(".");
+    if (
+      !id ||
+      !/^([a-f0-9-]{36})$/.test(id) ||
+      !(+expiry > Date.now()) ||
+      signature(`${id}.${expiry}`) !== mac
+    )
+      throw Error("Откройте приложение через Telegram");
+    return id;
   }
+  if (/^[a-f0-9-]{36}$/.test(raw)) return raw;
+  const id = crypto.randomUUID();
+  jar.set(cookieName, id, { ...options, maxAge: 2592000 });
   return id;
+}
+export async function auth(
+  provider: string,
+  raw: string,
+): Promise<{ error: string } | Awaited<ReturnType<typeof load>>> {
+  if (!token)
+    return { error: "Для входа настройте TELEGRAM_BOT_TOKEN на сервере." };
+  const params = new URLSearchParams(raw);
+  const hash = params.get("hash") || "";
+  params.delete("hash");
+  const data = [...params]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([k, v]) => `${k}=${v}`)
+    .join("\n");
+  const secret = createHmac("sha256", "WebAppData").update(token).digest();
+  const expected = createHmac("sha256", secret).update(data).digest();
+  const age = Date.now() / 1000 - Number(params.get("auth_date"));
+  if (
+    provider !== "Telegram" ||
+    !(age >= -30 && age <= 3600) ||
+    !/^[a-f0-9]{64}$/.test(hash) ||
+    !timingSafeEqual(Buffer.from(hash, "hex"), expected)
+  )
+    return {
+      error:
+        "Данные входа недействительны. Откройте приложение заново из Telegram.",
+    };
+  const user = JSON.parse(params.get("user") || "null");
+  if (!Number.isSafeInteger(user?.id))
+    return { error: "Не удалось определить пользователя Telegram." };
+  const hex = createHmac("sha256", token.split(":")[0])
+    .update(`twinfy:${user.id}`)
+    .digest("hex");
+  const id = [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20, 32),
+  ].join("-");
+  const payload = `${id}.${Date.now() + 86400000}`;
+  (await cookies()).set(cookieName, `${payload}.${signature(payload)}`, {
+    ...options,
+    secure: true,
+    maxAge: 86400,
+  });
+  const result = await load();
+  const name = String(user.first_name || "").slice(0, 40);
+  return {
+    ...result,
+    data: {
+      ...(name ? { fanName: name, nickname: name } : {}),
+      ...(user.username ? { handle: user.username } : {}),
+      ...result.data,
+    },
+  };
 }
 export async function load() {
   const id = await key();
@@ -34,9 +104,21 @@ export async function save(data: object) {
     });
 }
 export async function logout() {
+  if (token) {
+    (await cookies()).delete(cookieName);
+    return { name: "", data: {} };
+  }
   await db.delete(social).where(eq(social.actor, await key()));
-  const owner=await key();
-  await db.delete(social).where(inArray(social.post,db.select({id:sql<string>`${media.id}::text`}).from(media).where(eq(media.owner,owner))));
+  const owner = await key();
+  await db.delete(social).where(
+    inArray(
+      social.post,
+      db
+        .select({ id: sql<string>`${media.id}::text` })
+        .from(media)
+        .where(eq(media.owner, owner)),
+    ),
+  );
   await db.delete(media).where(eq(media.owner, owner));
   await db.delete(profiles).where(eq(profiles.id, await key()));
   (await cookies()).delete("twinfy_session");
@@ -137,9 +219,12 @@ export async function publish(
 export async function removeEntry(id: string) {
   const { owner, creator } = await current();
   if (!creator) return false;
-  await db.transaction(async tx=>{
-    const deleted=await tx.delete(media).where(and(eq(media.owner, owner), eq(media.id, id))).returning({id:media.id});
-    if(deleted.length)await tx.delete(social).where(eq(social.post,id));
+  await db.transaction(async (tx) => {
+    const deleted = await tx
+      .delete(media)
+      .where(and(eq(media.owner, owner), eq(media.id, id)))
+      .returning({ id: media.id });
+    if (deleted.length) await tx.delete(social).where(eq(social.post, id));
   });
   return true;
 }
@@ -212,17 +297,15 @@ export async function discussion(
         ? account.nickname || "Mia Chen"
         : account.fanName || "Александра",
     ).slice(0, 50);
-    await db
-      .insert(social)
-      .values({
-        id: crypto.randomUUID(),
-        actor,
-        post,
-        kind: "comment",
-        name,
-        parent: parent || null,
-        body: body.trim().slice(0, 900),
-      });
+    await db.insert(social).values({
+      id: crypto.randomUUID(),
+      actor,
+      post,
+      kind: "comment",
+      name,
+      parent: parent || null,
+      body: body.trim().slice(0, 900),
+    });
   }
   return db
     .select({

@@ -451,116 +451,109 @@ article p {
     background-position: 200%;
   }
 }
-@media (max-width: 1210px) {
-  main {
+main {
     --layout: 192px minmax(0, 1fr) 278px;
     --space: 20px;
     --side: 18px;
   }
-  .robotCard {
+.robotCard {
     padding: 16px;
   }
-  .robotCard img {
+.robotCard img {
     width: 43%;
     right: -2%;
     top: 18%;
   }
-  .robotCard p {
+.robotCard p {
     font-size: 12px;
   }
-  .suggest {
+.suggest {
     padding: 17px;
   }
-  .tools {
+.tools {
     gap: 16px;
   }
-  .stories > button:first-child span {
+.stories > button:first-child span {
     font-size: 10px;
   }
-  .rail .level b {
+.rail .level b {
     font-size: 15px;
   }
-}
-@media (max-width: 1030px) {
-  main {
+main {
     --layout: 180px minmax(0, 650px);
   }
-  .mastGrid {
+.mastGrid {
     display: flex;
     gap: 24px;
   }
-  .finder {
+.finder {
     flex: 1;
     max-width: 420px;
   }
-  .tools {
+.tools {
     margin-left: auto;
   }
-  .rail .level b {
+.rail .level b {
     font-size: 14px;
   }
-  nav button {
+nav button {
     font-size: 14px;
   }
-  .quickTwin {
+.quickTwin {
     display: flex;
   }
-}
-@media (max-width: 800px) {
-  main {
+main {
     --layout: 155px minmax(0, 1fr);
     --space: 14px;
   }
-  .railLevel {
+.railLevel {
     display: none;
   }
-  nav button {
+nav button {
     font-size: 13px;
     gap: 7px;
     padding-inline: 6px;
   }
-  main .createPost {
+main .createPost {
     font-size: 14px;
   }
-  .cash span {
+.cash span {
     display: none;
   }
-}
-@media (max-width: 700px) {
-  main {
+main {
     --bar: 63px;
     padding: calc(var(--bar) + 14px) 0 calc(85px + env(safe-area-inset-bottom));
   }
-  .mastGrid {
+.mastGrid {
     gap: 15px;
     padding-inline: 15px;
   }
-  .wordmark .logo {
+.wordmark .logo {
     font-size: 26px;
     gap: 3px;
   }
-  .wordmark svg {
+.wordmark svg {
     width: 34px;
   }
-  .tools {
+.tools {
     margin: 0;
     gap: 14px;
   }
-  .tools .avatar {
+.tools .avatar {
     width: 32px;
     height: 32px;
   }
-  .tools .cash,
+.tools .cash,
   .finder {
     padding: 0;
     background: none;
   }
-  .finder {
+.finder {
     flex: 0;
     margin-left: auto;
     color: var(--ink);
   }
-  .finder span,
+.finder span,
   .userpic svg,
   .rail .zip,
   .rail .createPost,
@@ -568,67 +561,66 @@ article p {
   nav .saved {
     display: none;
   }
-  nav button {
+nav button {
     font-size: 10px;
     height: 54px;
     gap: 4px;
     padding: 0;
   }
-  nav button.active {
+nav button.active {
     background: none;
     box-shadow: none;
   }
-  .menuArt {
+.menuArt {
     width: 28px;
     height: 28px;
   }
-  .stories {
+.stories {
     padding: 15px 14px;
     gap: 14px;
     justify-content: flex-start;
     --diameter: 65px;
   }
-  .stories > button:first-child span {
+.stories > button:first-child span {
     font-size: 10px;
   }
-  .center > article {
+.center > article {
     padding: 14px 13px 0;
     margin-bottom: 14px;
   }
-  .gallery {
+.gallery {
     aspect-ratio: 1.12;
   }
-  .row .follow {
+.row .follow {
     padding: 8px;
     font-size: 12px;
   }
-  .row.actions {
+.row.actions {
     gap: 14px;
   }
-  .actions .gift {
+.actions .gift {
     padding: 7px;
   }
-  .actions .gift span {
+.actions .gift span {
     display: none;
   }
-  .actions svg {
+.actions svg {
     width: 21px;
   }
-  .center > .tabs {
+.center > .tabs {
     padding-inline: 16px;
   }
-  .center > .tabs button:not(.right) {
+.center > .tabs button:not(.right) {
     font-size: 18px;
   }
-  .sheet {
+.sheet {
     animation: up 0.28s ease-out;
   }
-  @keyframes up {
+@keyframes up {
     from {
       translate: 0 100%;
     }
   }
-}
 @media (max-width: 390px) {
   .quickTwin {
     display: none;

@@ -33,9 +33,14 @@ export function Social({ children }: { children: ReactNode }) {
       .catch(() => {});
   }
   useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, 30000);
-    return () => clearInterval(timer);
+    let timer:ReturnType<typeof setInterval>|undefined;
+    const start=()=>{
+      clearInterval(timer);
+      refresh();
+      timer=setInterval(()=>{if(!document.hidden)refresh()},30000);
+    };
+    window.addEventListener('twinfy-ready',start);
+    return ()=>{clearInterval(timer);window.removeEventListener('twinfy-ready',start)};
   }, []);
   return (
     <State.Provider value={{ data, set, refresh }}>{children}</State.Provider>

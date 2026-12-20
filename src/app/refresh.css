@@ -87,27 +87,25 @@
   padding: 0 15px;
   color: #303136;
 }
-@media (max-width: 800px) {
-  .login .spotlight {
+.login .spotlight {
     height: clamp(154px, 28svh, 300px);
     aspect-ratio: auto;
   }
-  .login .rolegrid button {
+.login .rolegrid button {
     padding: 18px 4px 13px;
     border-radius: 17px;
   }
-  .login .rolegrid img {
+.login .rolegrid img {
     height: 60px;
     margin-bottom: 3px;
   }
-  .login .signbar button {
+.login .signbar button {
     min-height: 34px;
     padding: 0 10px;
   }
-  .progressRow i {
+.progressRow i {
     height: 3px;
   }
-}
 .login .logo {
   color: #101113;
   font-weight: 850;
@@ -521,136 +519,134 @@ dialog.discussion {
 .become h2 {
   justify-content: center;
 }
-@media (max-width: 760px) {
-  .login .byline {
+.login .byline {
     bottom: 23px;
   }
-  .login .progressRow {
+.login .progressRow {
     bottom: 11px;
   }
-  .portfolio .profileActions {
+.portfolio .profileActions {
     order: 0;
     margin: 0;
     position: absolute;
     top: 12px;
     right: 14px;
   }
-  .portfolio .profileActions button {
+.portfolio .profileActions button {
     flex: none;
     padding: 0 11px;
     height: 35px;
     font-size: 12px;
   }
-  .portfolio .profileActions button:nth-child(2):not(:last-child) {
+.portfolio .profileActions button:nth-child(2):not(:last-child) {
     order: -1;
     width: 32px;
     font-size: 0;
     gap: 0;
     background: transparent;
   }
-  .portfolio .profileActions button:last-child {
+.portfolio .profileActions button:last-child {
     background: transparent;
     width: 30px;
   }
-  .portfolio .profileActions button:first-child {
+.portfolio .profileActions button:first-child {
     background: #f2f2f2;
     color: #111;
   }
-  .portfolio .profileActions button:first-child svg {
+.portfolio .profileActions button:first-child svg {
     display: none;
   }
-  .portfolio .numbers {
+.portfolio .numbers {
     position: static;
     width: 100%;
     margin: 11px 0 3px;
     max-width: 320px;
   }
-  .portfolio .numbers > div {
+.portfolio .numbers > div {
     text-align: left;
     padding-left: 9px;
   }
-  .portfolio .numbers > div:first-child {
+.portfolio .numbers > div:first-child {
     padding-left: 0;
   }
-  .panorama .panSettings {
+.panorama .panSettings {
     right: 52px;
   }
-  .panorama .panBack {
+.panorama .panBack {
     left: 12px;
   }
-  .joinClub {
+.joinClub {
     font-size: 14px;
     padding: 14px 16px;
   }
-  .postTabs button {
+.postTabs button {
     height: 48px;
   }
-  .postTabs svg {
+.postTabs svg {
     width: 20px;
   }
-  .postFilters {
+.postFilters {
     padding: 0 10px;
     gap: 7px;
   }
-  .postFilters button {
+.postFilters button {
     font-size: 12px;
     padding: 8px 12px;
   }
-  .mediaWall {
+.mediaWall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .mediaWall .mediaTile {
+.mediaWall .mediaTile {
     aspect-ratio: 4/5;
   }
-  .mediaWall .gateUnlock span {
+.mediaWall .gateUnlock span {
     font-size: 11px;
     padding: 9px 11px;
   }
-  .mediaList > div {
+.mediaList > div {
     padding: 15px;
   }
-  .mediaList .mediaTile {
+.mediaList .mediaTile {
     width: calc(100% - 24px);
     margin-inline: auto;
   }
-  .postTools {
+.postTools {
     gap: 12px;
   }
-  .postTools button {
+.postTools button {
     font-size: 12px;
     gap: 4px;
   }
-  .postTools svg {
+.postTools svg {
     width: 21px;
     height: 21px;
   }
-  .postTools .gift span {
+.postTools .gift span {
     display: none;
   }
-  .prefCard {
+.prefCard {
     padding: 4px 16px;
   }
-  .prefCard > button,
+.prefCard > button,
   .themeRow,
   .soon {
     gap: 11px;
     font-size: 14px;
     min-height: 54px;
   }
-  .themeRow button {
+.themeRow button {
     font-size: 11px;
     padding: 6px 8px;
   }
-  .threadBody {
+.threadBody {
     padding: 16px;
   }
-  .threadTitle {
+.threadTitle {
     font-size: 18px;
   }
-  .threadFoot {
+.threadFoot {
     padding-inline: 12px;
   }
-}
 @media (max-width: 400px) {
   .center > .tabs.row {
     gap: 10px;
@@ -717,6 +713,8 @@ main[data-theme="2"]
   ) {
   color: #111;
 }
-@media (max-width:760px){body main .center.tfPage-creator{width:100%;padding-inline:15px}.tfPage-creator .themeRow{gap:7px}.prefCard>button{overflow-wrap:normal}}
+body main .center.tfPage-creator{width:100%;padding-inline:15px}
+.tfPage-creator .themeRow{gap:7px}
+.prefCard>button{overflow-wrap:normal}
 @media (max-width:360px){.tfPage-creator .themeRow>svg{display:none}.tfPage-creator .prefCard{padding-inline:11px}.login .goButton,.login .alternative{height:47px}}
 .login .rolegrid img{mix-blend-mode:normal}

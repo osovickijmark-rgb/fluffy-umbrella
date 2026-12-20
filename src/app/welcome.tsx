@@ -1,25 +1,11 @@
-import { useState, useRef, useEffect } from "react";
-import {
-  ArrowRight,
-  Heart,
-  Camera,
-  ArrowLeft,
-  Check,
-  CircleHelp,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  BadgeCheck,
-  ShieldCheck,
-  Wallet,
-  ChevronDown,
-} from "lucide-react";
+import { useRef, useState } from "react";
+import { BadgeCheck, Check, CircleHelp, X, ArrowRight } from "lucide-react";
 
 export function Logo() {
   return (
     <div className="logo">
       <svg
-        aria-hidden="true"
+        aria-hidden
         width="43"
         height="36"
         viewBox="0 0 48 38"
@@ -31,220 +17,159 @@ export function Logo() {
     </div>
   );
 }
-const wallets = [
-  "Trust Wallet",
-  "OKX Wallet",
-  "MetaMask",
-  "WalletConnect",
-  "Другой кошелёк",
-];
-function Mark({ n }: { n: number }) {
-  return (
-    <span className={"provider p" + n} aria-hidden="true">
-      {n === 0 ? (
-        <svg viewBox="0 0 24 24">
-          <path fill="white" d="M12 1 22 5v7c0 5-5 9-10 11C7 21 2 17 2 12V5z" />
-          <path fill="#78dfff" d="M12 1 22 5v7c0 5-5 9-10 11z" />
-        </svg>
-      ) : n === 1 ? (
-        <svg viewBox="0 0 24 24" fill="white">
-          <path d="M0 0h8v8H0zM16 0h8v8h-8zM8 8h8v8H8zM0 16h8v8H0zM16 16h8v8h-8z" />
-        </svg>
-      ) : n === 2 ? (
-        <svg viewBox="0 0 32 32">
-          <path
-            fill="#e37521"
-            d="M1 2l15 6 15-6-2 11 2 12-8 3-7 2-7-2-8-3 2-12z"
-          />
-          <path fill="#793b22" d="M1 2l15 6-6 4-7 1zm30 0L16 8l6 4 7 1z" />
-          <path
-            fill="#ffaf61"
-            d="M3 13l10 2 3 11-7 2 2-7zm26 0-10 2-3 11 7 2-2-7z"
-          />
-          <path fill="#222" d="M8 17l5 1v2zm16 0-5 1v2zM13 25h6l-1 3h-4z" />
-        </svg>
-      ) : (
-        <Wallet size={18} />
-      )}
-    </span>
-  );
-}
 const slides = [
   ["mia", "Mia Chen", "mia.chen"],
-  ["sofia", "Sofia Ray", "sofiaray"],
-  ["eva", "Eva Rose", "eva.rose"],
+  ["1", "Sofia Ray", "sofiaray"],
+  ["3", "Eva Rose", "eva.rose"],
 ];
 export default function Welcome({
   inTelegram,
   enter,
   busy,
   error,
+  cancel,
 }: {
   inTelegram: boolean;
-  enter: (role: string, wallet?: string) => void;
+  enter: (role: string, provider?: string) => void;
   busy: boolean;
   error: string;
+  cancel?: () => void;
 }) {
-  const [role, choose] = useState("Фанат");
-  const [walletsOpen, show] = useState(false);
-  const [index, slide] = useState(0);
-  const help = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const timer = setInterval(
-      () => slide((i) => (i + 1) % slides.length),
-      6500,
-    );
-    return () => clearInterval(timer);
-  }, []);
+  const [role, choose] = useState("Фанат"),
+    [index, slide] = useState(0);
+  const help = useRef<HTMLDialogElement>(null),
+    start = useRef(0);
   const [, name, handle] = slides[index];
   return (
-    <div className="login">
-      <div className="spotlight">
-        {slides.map(([image, person], i) => (
-          <img
-            key={image}
-            src={`/${image}.jpg`}
-            alt={person}
-            aria-hidden={index !== i}
-            fetchPriority={i === 0 ? "high" : "auto"}
-          />
-        ))}
-        <div className="byline">
-          <div aria-live="polite">
-            <strong>
-              {name}
-              <BadgeCheck fill="white" color="#24211e" />
-            </strong>
-            <span>@{handle}</span>
-          </div>
-        </div>
-        <div className="progressRow" aria-hidden="true">
-          {slides.map(([id], i) => (
-            <i key={id} aria-current={index === i} />
+    <div className="gateWrap">
+      <div className="twinWelcome">
+        <div
+          className="portraitStage"
+          onTouchStart={(e) => (start.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            const dx = start.current - e.changedTouches[0].clientX;
+            if (Math.abs(dx) > 45)
+              slide((index + Math.sign(dx) + slides.length) % slides.length);
+          }}
+        >
+          {slides.map(([src, person], i) => (
+            <img
+              key={src}
+              src={`/${src}.jpg`}
+              alt={person}
+              aria-hidden={index !== i}
+              fetchPriority={i ? "low" : "high"}
+            />
           ))}
-        </div>
-      </div>
-      <div className="signarea">
-        <div className="signbar">
-          <Logo />
-          <button onClick={() => help.current?.showModal()}>
-            <CircleHelp size={19} />
-            Помощь
-          </button>
-        </div>
-        <div className="signform">
-          {!walletsOpen ? (
-            <>
-              <h1>Добро пожаловать!</h1>
-              <p>Выберите свою роль на платформе</p>
-              <div className="rolegrid">
-                {["Фанат", "Creator"].map((value, k) => (
-                  <button
-                    key={value}
-                    disabled={busy}
-                    aria-pressed={role === value}
-                    onClick={() => choose(value)}
-                  >
-                    <span className="tick">
-                      {role === value && <Check size={15} strokeWidth={3.5} />}
-                    </span>
-                    <img src={`/role${k}.webp`} alt="" />
-                    <b>{k ? "Креатор" : "Фанат"}</b>
-                    <span>
-                      {k ? <>Публикую контент</> : <>Слежу за авторами</>}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <button
-                className="goButton"
-                disabled={busy}
-                onClick={() => enter(role)}
-              >
-                Войти в демо <ArrowRight size={22} />
-              </button>
-              <div className="orline">или</div>
-              {inTelegram ? (
+          <div className="brandLine">
+            <Logo />
+            <button
+              aria-label={cancel ? "Отменить" : "Помощь"}
+              onClick={() => (cancel ? cancel() : help.current?.showModal())}
+            >
+              {cancel ? <X /> : <CircleHelp size={21} />}
+            </button>
+          </div>
+          <button
+            className="nextPortrait"
+            aria-label="Следующий портрет"
+            onClick={() => slide((index + 1) % slides.length)}
+          />
+          <div className="credit">
+            <div aria-live="polite">
+              <strong>
+                {name}
+                <BadgeCheck size={18} fill="var(--mint)" stroke="#121719" />
+              </strong>
+              <span>@{handle}</span>
+            </div>
+            <div className="slideMarks">
+              {slides.map(([id, p], i) => (
                 <button
-                  className="alternative"
-                  disabled={busy}
-                  onClick={() => enter(role, "Telegram")}
+                  key={id}
+                  aria-label={p}
+                  aria-pressed={index === i}
+                  onClick={() => slide(i)}
                 >
-                  <svg width="24" height="24" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="12" fill="#289FDA" />
-                    <path
-                      fill="white"
-                      d="M4 11.5 19 5.8l-2.5 12.7-6.4-4.7 6-5.2-7.8 4.5Z"
-                    />
-                  </svg>
-                  Войти через Telegram
-                </button>
-              ) : (
-                <button className="alternative" onClick={() => show(true)}>
-                  <span className="coins">
-                    {[0, 1, 2].map((n) => (
-                      <Mark key={n} n={n} />
-                    ))}
-                  </span>
-                  Войти через кошелёк <ChevronDown size={18} />
-                </button>
-              )}
-              <div className="privacy">
-                <ShieldCheck size={17} />
-                Демо без регистрации
-              </div>
-            </>
-          ) : (
-            <>
-              <button className="goBack" onClick={() => show(false)}>
-                <ArrowLeft size={19} />
-                Назад
-              </button>
-              <h1>Выберите кошелёк</h1>
-              <p>Демо-вход без подключения реального кошелька</p>
-              {wallets.map((wallet, n) => (
-                <button
-                  className="alternative providerRow"
-                  disabled={busy}
-                  key={wallet}
-                  onClick={() => enter(role, wallet)}
-                >
-                  <Mark n={n} />
-                  {wallet}
-                  <ChevronRight className="right" size={18} />
+                  <i />
                 </button>
               ))}
-            </>
-          )}
-          {error && <div role="alert">{error}</div>}
+            </div>
+          </div>
         </div>
-        <div className="ageNote">
-          Продолжая, вы подтверждаете, что вам есть 18 лет
-        </div>
-      </div>
-      <dialog
-        ref={help}
-        aria-label="Помощь со входом"
-        onClick={(e) => {
-          if (e.target === help.current) help.current.close();
-        }}
-      >
-        <section>
-          <button aria-label="Закрыть" onClick={() => help.current?.close()}>
-            <X />
+        <section className="choice">
+          <h1>{cancel ? "Сменить роль" : "Добро пожаловать!"}</h1>
+          <p>Выберите свою роль на платформе</p>
+          <div className="rolePair">
+            {["Фанат", "Creator"].map((r, i) => (
+              <button
+                key={r}
+                aria-pressed={r === role}
+                onClick={() => choose(r)}
+              >
+                <i>{r === role && <Check strokeWidth={3.5} size={14} />}</i>
+                <img alt="" src={`/role${i}.webp`} />
+                <b>{i ? "Креатор" : "Фанат"}</b>
+                <span>{i ? "Публикую контент" : "Слежу за авторами"}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            className="continueAs"
+            disabled={busy}
+            onClick={() => enter(role, inTelegram ? "Telegram" : "")}
+          >
+            {!cancel && (
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <path d="M2 11 20.6 3.6q2.1-.8 1.7 1.4l-2.9 15q-.3 1.7-2.2.6L10.7 16q-.9-.7.1-1.6l7.1-6.6q.5-.6-.4-.2l-9.3 5.8q-.9.5-2 .2L2 12.3q-1.6-.6 0-1.3" />
+              </svg>
+            )}
+            {cancel
+              ? "Сменить роль"
+              : inTelegram
+                ? "Войти через Telegram"
+                : "Продолжить"}
+            <ArrowRight size={20} />
           </button>
-          <h2>Как войти в Twinfy?</h2>
-          <p>
-            Выберите «Фанат», чтобы смотреть публикации и общаться с креаторами,
-            или «Креатор», чтобы публиковать контент.
-          </p>
-          <p>
-            Нажмите «Войти в демо». Регистрация не нужна. Кошельки и платежи в
-            демо имитируются, реальные средства не используются.
-          </p>
-          <p>Чтобы сменить роль, откройте меню и нажмите «Сменить роль».</p>
+          {error && <div role="alert">{error}</div>}
+          <small>
+            {!inTelegram && !cancel ? "Демо без регистрации · " : ""}Продолжая,
+            вы подтверждаете, что вам есть 18 лет
+          </small>
         </section>
-      </dialog>
+        <dialog
+          ref={help}
+          aria-label="Как войти"
+          onClick={(e) => {
+            if (e.target === help.current) help.current.close();
+          }}
+        >
+          <section>
+            <h2>Как начать?</h2>
+            <p>
+              Выберите «Фанат», чтобы подписываться на авторов, или «Креатор»,
+              чтобы публиковать посты и истории. Роль можно изменить в меню.
+            </p>
+            <p>
+              {inTelegram
+                ? "Вход выполняется через ваш аккаунт Telegram."
+                : "В браузере доступен деморежим. Для входа через Telegram откройте мини-приложение из бота."}{" "}
+              Баланс и покупки — демонстрационные.
+            </p>
+            <button
+              className="continueAs"
+              onClick={() => help.current?.close()}
+            >
+              Понятно
+            </button>
+          </section>
+        </dialog>
+      </div>
     </div>
   );
 }

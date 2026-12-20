@@ -480,103 +480,98 @@ main .row .follow:hover {
   min-height: 44px;
   font-size: 16px;
 }
-@media (max-width: 1020px) {
-  .tfLinks {
+.tfLinks {
     margin-left: 0;
     gap: 20px;
   }
-  .tfLinks button {
+.tfLinks button {
     font-size: 14px;
     gap: 5px;
   }
-  .tfActions {
+.tfActions {
     gap: 16px;
   }
-  .tfAccount svg {
+.tfAccount svg {
     display: none;
   }
-  .tfLogo .logo {
+.tfLogo .logo {
     font-size: 26px;
   }
-  .tfTrack {
+.tfTrack {
     --count: 4;
   }
-  .tfProgress {
+.tfProgress {
     width: 42%;
   }
-  .tfDiscover h1 {
+.tfDiscover h1 {
     font-size: 32px;
   }
-  body main {
+body main {
     --pad: 25px;
   }
-}
-@media (max-width: 850px) {
-  .tfTrack {
+.tfTrack {
     --count: 3;
   }
-  .tfLinks {
+.tfLinks {
     gap: 15px;
   }
-  .tfActions {
+.tfActions {
     gap: 13px;
   }
-  .tfInvite {
+.tfInvite {
     padding: 9px 12px;
   }
-  .tfLogo .logo {
+.tfLogo .logo {
     font-size: 0;
     gap: 0;
   }
-  .tfProgress {
+.tfProgress {
     padding: 18px;
     font-size: 14px;
   }
-}
-@media (max-width: 760px) {
-  body main {
+body main {
     --pad: 16px;
     --bar: 72px;
     padding: 0 0 calc(108px + env(safe-area-inset-bottom));
   }
-  main .center {
+main .center {
     margin: 0 auto;
     padding-top: 10px;
     width: min(100%, 600px);
   }
-  main .center.wide {
+main .center.wide {
     padding-top: 21px;
   }
-  .tfTop {
+.tfTop {
     position: relative;
     background: transparent;
     color: #111;
     z-index: 7;
   }
-  .tfTop.inside .tfLogo,
+.tfTop.inside .tfLogo,
   .tfTop.inside .tfActions,
   .tfAccount {
     display: none;
   }
-  .tfTop.inside .tfBar {
+.tfTop.inside .tfBar {
     height: 0;
   }
-  .tfInvite {
+.tfInvite {
     box-shadow: 0 0 14px #4deb7973;
     padding: 8px 14px;
     font-size: 14px;
   }
-  .tfInvite svg {
+.tfInvite svg {
     display: none;
   }
-  .tfActions {
+.tfActions {
     gap: 22px;
     margin-right: 8px;
   }
-  .tfBell i {
+.tfBell i {
     border-color: white;
   }
-  .tfLinks {
+.tfLinks {
     position: fixed;
     inset: auto 0 0;
     display: flex;
@@ -586,7 +581,7 @@ main .row .follow:hover {
     padding-bottom: env(safe-area-inset-bottom);
     gap: 0;
   }
-  .tfLinks button,
+.tfLinks button,
   .tfLinks .tfMobile {
     display: flex;
     flex: 1;
@@ -596,144 +591,141 @@ main .row .follow:hover {
     font-weight: 550;
     color: #9b9b9b;
   }
-  .tfLinks button[aria-current]::after {
+.tfLinks button[aria-current]::after {
     display: none;
   }
-  .tfLinks button[aria-current] {
+.tfLinks button[aria-current] {
     background: radial-gradient(ellipse at 50% 0, #ffffff1a, transparent 65%);
   }
-  .tfLinks svg,
+.tfLinks svg,
   .tfMobile img {
     width: 24px;
     height: 24px;
   }
-  .tfStart {
+.tfStart {
     align-items: stretch;
     flex-direction: column;
     gap: 30px;
   }
-  .tfDiscover h1 {
+.tfDiscover h1 {
     font-size: 26px;
     letter-spacing: -0.8px;
   }
-  .tfDiscover h2,
+.tfDiscover h2,
   .tfNoChat h2 {
     font-size: 21px;
     letter-spacing: -0.6px;
   }
-  .tfDiscover p {
+.tfDiscover p {
     font-size: 14px;
     line-height: 1.38;
   }
-  .tfProgress {
+.tfProgress {
     width: 100%;
     padding: 15px 16px;
     border-radius: 15px;
   }
-  .tfProgress i {
+.tfProgress i {
     margin-top: 12px;
     height: 5px;
   }
-  .tfPopular {
+.tfPopular {
     margin-top: 32px;
   }
-  .tfPopular h2 {
+.tfPopular h2 {
     margin-bottom: 10px;
   }
-  .tfRank {
+.tfRank {
     gap: 12px;
     height: 62px;
   }
-  .tfRank + .tfRank {
+.tfRank + .tfRank {
     border: none;
   }
-  .tfRank > span {
+.tfRank > span {
     font-size: 15px;
     width: 16px;
   }
-  .tfPerson {
+.tfPerson {
     gap: 11px;
   }
-  .tfPerson img {
+.tfPerson img {
     width: 42px;
     height: 42px;
   }
-  .tfPerson p {
+.tfPerson p {
     margin-top: 1px;
     font-size: 13px;
   }
-  .tfName,
+.tfName,
   .tfCard .tfName {
     font-size: 15px;
     gap: 5px;
   }
-  .tfName svg {
+.tfName svg {
     width: 15px;
     height: 15px;
   }
-  .tfRank .tfBlack {
+.tfRank .tfBlack {
     font-size: 13px;
     padding: 0 12px;
     min-height: 33px;
   }
-  .tfRank .tfBlack svg {
+.tfRank .tfBlack svg {
     display: none;
   }
-  .tfCollection {
+.tfCollection {
     margin-top: 30px;
   }
-  .tfHeading {
+.tfHeading {
     margin-bottom: 13px;
   }
-  .tfArrow,
+.tfArrow,
   .tfHeading button:first-of-type svg {
     display: none;
   }
-  .tfHeading button:first-of-type {
+.tfHeading button:first-of-type {
     font-size: 13px;
     margin-right: 0;
   }
-  .tfTrack {
+.tfTrack {
     --gap: 12px;
   }
-  .tfTrack:not(.tfGrid) {
+.tfTrack:not(.tfGrid) {
     margin-right: calc(-1 * var(--pad));
     padding-right: var(--pad);
     grid-auto-columns: min(41vw, 190px);
   }
-  .tfCard {
+.tfCard {
     border-radius: 16px;
     padding-bottom: 12px;
   }
-  .tfCard .tfName {
+.tfCard .tfName {
     margin: 12px 10px 0;
   }
-  .tfCard p {
+.tfCard p {
     margin: 4px 10px 12px;
     font-size: 13px;
   }
-  .tfCard .tfBlack {
+.tfCard .tfBlack {
     margin: auto 10px 0;
     min-height: 33px;
     font-size: 13px;
   }
-  .tfNoChat {
+.tfNoChat {
     min-height: calc(100dvh - 235px);
   }
-  .tfDrawer {
+.tfDrawer {
     padding: 22px 18px;
   }
-  .tfDrawer > button {
+.tfDrawer > button {
     font-size: 15px;
     gap: 12px;
     height: 44px;
   }
-}
-@media (max-width: 550px) {
-  .tfGrid {
+.tfGrid {
     --count: 2;
   }
-}
 @media (max-width: 370px) {
   body main {
     --pad: 12px;

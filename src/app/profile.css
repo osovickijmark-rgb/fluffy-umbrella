@@ -422,170 +422,151 @@ main .center.tfPage-profile {
   border-color: #22da64;
   box-shadow: inset 0 0 0 1px #22da64;
 }
-@media (min-width: 761px) {
-  .veil {
-    align-items: center;
-  }
-  .sheet {
-    border-radius: 24px;
-  }
-  .tfLinks button:nth-child(3) svg.lucide-plus {
-    color: #41f572;
-  }
-  .tfPage-profile .portfolio {
-    padding-bottom: 40px;
-  }
-}
-@media (max-width: 880px) {
-  .mediaBar > div:first-child {
+.mediaBar > div:first-child {
     gap: 20px;
   }
-  .numbers > div {
+.numbers > div {
     min-width: 100px;
   }
-  .mediaBar button {
+.mediaBar button {
     font-size: 14px;
   }
-  .details {
+.details {
     padding-inline: 22px;
   }
-}
-@media (max-width: 800px) {
-  .login .spotlight {
+.login .spotlight {
     height: auto;
     aspect-ratio: 1.2;
     flex: none;
     max-height: 390px;
   }
-  .login .rolegrid button {
+.login .rolegrid button {
     padding: 14px;
     gap: 4px;
   }
-  .rolegrid button > svg {
+.rolegrid button > svg {
     width: 22px;
     height: 22px;
     padding: 9px;
   }
-  .login .rolegrid button > span:last-child {
+.login .rolegrid button > span:last-child {
     font-size: 12px;
   }
-}
-@media (max-width: 760px) {
-  .tfLinks {
+.tfLinks {
     margin: 0;
   }
-  .tfTop:has(+ .tfPage-profile) {
+.tfTop:has(+ .tfPage-profile) {
     background: #0c0c0c;
     color: white;
   }
-  .tfTop:has(+ .tfPage-profile) .tfBar {
+.tfTop:has(+ .tfPage-profile) .tfBar {
     height: 62px;
   }
-  .tfTop:has(+ .tfPage-profile) .tfLogo .logo {
+.tfTop:has(+ .tfPage-profile) .tfLogo .logo {
     gap: 7px;
     color: white;
     font-size: 23px;
   }
-  .tfTop:has(+ .tfPage-profile) .tfLogo svg {
+.tfTop:has(+ .tfPage-profile) .tfLogo svg {
     width: 33px;
     height: 33px;
   }
-  .tfTop:has(+ .tfPage-profile) .tfInvite {
+.tfTop:has(+ .tfPage-profile) .tfInvite {
     box-shadow: none;
     font-size: 12px;
   }
-  .tfLinks button:nth-child(3) .lucide-plus {
+.tfLinks button:nth-child(3) .lucide-plus {
     color: #111;
     background: #41f572;
     border-radius: 8px;
     padding: 2px;
   }
-  main .center.tfPage-profile {
+main .center.tfPage-profile {
     width: 100%;
     margin: 0;
     padding: 0;
   }
-  .identityCard {
+.identityCard {
     border-radius: 0 0 20px 20px;
   }
-  .panorama {
+.panorama {
     height: clamp(139px, 39vw, 219px);
   }
-  .panorama img {
+.panorama img {
     object-position: 67% center;
   }
-  .panorama button {
+.panorama button {
     width: 32px;
     height: 32px;
     right: 13px;
     top: 12px;
   }
-  .portraitWrap {
+.portraitWrap {
     width: 108px;
     top: -54px;
     left: 15px;
     padding: 3px;
   }
-  .portraitBtn {
+.portraitBtn {
     padding: 3px;
     border-width: 2.5px;
   }
-  .addMoment {
+.addMoment {
     width: 28px;
     height: 28px;
     bottom: 6px;
     right: 5px;
     border-width: 2px;
   }
-  .addMoment svg {
+.addMoment svg {
     width: 18px;
   }
-  .details {
+.details {
     display: flex;
     flex-direction: column;
     padding: 64px 17px 18px;
   }
-  .introLine {
+.introLine {
     display: contents;
   }
-  .authorName {
+.authorName {
     font-size: 23px;
   }
-  .authorName svg {
+.authorName svg {
     width: 21px;
   }
-  .handleLine {
+.handleLine {
     font-size: 13px;
   }
-  .numbers {
+.numbers {
     position: absolute;
     top: 14px;
     right: 10px;
     width: calc(100% - 144px);
     margin: 0;
   }
-  .numbers > div,
+.numbers > div,
   .numbers > div:last-child {
     flex: 1;
     padding: 0;
     min-width: 0;
     font-size: clamp(9px, 2.6vw, 12px);
   }
-  .numbers b {
+.numbers b {
     font-size: clamp(14px, 4vw, 18px);
     margin-bottom: 3px;
   }
-  .shortBio {
+.shortBio {
     font-size: 14px;
     margin-top: 10px;
   }
-  .profileActions {
+.profileActions {
     order: 3;
     margin-top: 15px;
     height: auto;
     gap: 7px;
   }
-  .profileActions button {
+.profileActions button {
     height: 39px;
     flex: 1;
     white-space: nowrap;
@@ -593,76 +574,73 @@ main .center.tfPage-profile {
     font-size: 13px;
     gap: 6px;
   }
-  .profileActions button:last-child {
+.profileActions button:last-child {
     flex: none;
     width: 39px;
   }
-  .profileActions svg {
+.profileActions svg {
     width: 17px;
   }
-  .mediaBar {
+.mediaBar {
     margin: 4px 10px 10px;
     height: 54px;
   }
-  .mediaBar .displaySwitch {
+.mediaBar .displaySwitch {
     display: none;
   }
-  .mediaBar > div:first-child {
+.mediaBar > div:first-child {
     gap: 4px;
     width: 100%;
     justify-content: space-between;
   }
-  .mediaBar button {
+.mediaBar button {
     font-size: clamp(10px, 3.1vw, 14px);
     gap: 4px;
   }
-  .mediaBar svg {
+.mediaBar svg {
     width: 15px;
   }
-  .mediaWall {
+.mediaWall {
     gap: 4px;
     padding: 0 4px;
   }
-  .mediaTile {
+.mediaTile {
     border-radius: 8px;
     font-size: 13px;
   }
-  .mediaTile b {
+.mediaTile b {
     font-size: 10px;
     top: 6px;
     right: 6px;
     gap: 3px;
     padding: 5px 6px;
   }
-  .mediaTile b svg {
+.mediaTile b svg {
     width: 13px;
     height: 13px;
   }
-  .tfPage-feed > .tabs button[aria-label] {
+.tfPage-feed > .tabs button[aria-label] {
     flex: none;
     padding-inline: 7px;
   }
-  .accessPick button {
+.accessPick button {
     font-size: 12px;
   }
-}
-@media (max-width: 520px) {
-  .mediaBar svg {
+.mediaBar svg {
     display: none;
   }
-  .mediaBar > div:first-child {
+.mediaBar > div:first-child {
     gap: 6px;
   }
-  .mediaBar {
+.mediaBar {
     margin-inline: 13px;
   }
-  .mediaBar button {
+.mediaBar button {
     letter-spacing: -0.3px;
   }
-  .tfPage-feed > .tabs button[aria-label] {
+.tfPage-feed > .tabs button[aria-label] {
     width: 32px;
   }
-  .editorBox h2 {
+.editorBox h2 {
     font-size: 18px;
   }
-}

@@ -4,11 +4,7 @@ export async function demo(role: string, provider: string) {
   await save({ role, provider });
   return load();
 }
-export async function auth(
-  ..._args: string[]
-): Promise<{ error: string } | Awaited<ReturnType<typeof load>>> {
-  return { error: "В превью доступен демо-вход" };
-}
+export {auth} from './session';
 export async function verification() {
   return { status: "approved", link: "" };
 }

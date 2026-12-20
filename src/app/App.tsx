@@ -247,7 +247,19 @@ function telegram() {
   return (
     window as unknown as {
       Telegram?: {
-        WebApp: { initData: string; ready: () => void; expand: () => void };
+        WebApp: {
+          isVersionAtLeast: (s: string) => boolean;
+          disableVerticalSwipes: () => void;
+          BackButton: {
+            show: () => void;
+            hide: () => void;
+            onClick: (f: () => void) => void;
+            offClick: (f: () => void) => void;
+          };
+          initData: string;
+          ready: () => void;
+          expand: () => void;
+        };
       };
     }
   ).Telegram?.WebApp;
@@ -256,14 +268,14 @@ const basePeople = people,
   baseHandles = handles,
   baseAvatar = avatar,
   baseBios = bios;
-export default function App() {
+export default function App({ telegramOnly }: { telegramOnly: boolean }) {
   return (
     <Social>
-      <Platform />
+      <Platform telegramOnly={telegramOnly} />
     </Social>
   );
 }
-function Platform() {
+function Platform({ telegramOnly }: { telegramOnly: boolean }) {
   const reposts = useReposts();
   const [switching, switchRole] = useState(false),
     [target, buy] = useState<Entry | null>(null),
@@ -312,37 +324,75 @@ function Platform() {
   }
   function apply(u: { name: string; data: unknown }) {
     setD({ ...initial, ...(u.data as Data) });
-    if ((u.data as Data).role === "Фанат" && !location.search && !location.hash)
+    if (
+      (u.data as Data).role === "Фанат" &&
+      !new URLSearchParams(location.search).has("model") &&
+      !location.hash.startsWith("#post-")
+    )
       P("home");
 
     setReady(true);
   }
   useEffect(() => {
-    let cached: Data | null = null;
-    try {
-      cached = JSON.parse(sessionStorage.getItem("twinfy-demo") || "null");
-    } catch {}
-    if (cached?.role) {
-      local.current = true;
-      apply({ name: "", data: cached });
-    } else {
-      queue.current = load()
-        .then(apply)
-        .catch(() => {
-          local.current = true;
-          apply({ name: "", data: {} });
+    let disposed = false;
+    async function init() {
+      const launched =
+        location.hash.includes("tgWebAppData") ||
+        !!telegram()?.initData ||
+        sessionStorage.getItem("twinfy-tg") === "1";
+      if (launched && !telegram()) {
+        await new Promise<void>((resolve) => {
+          const script = document.createElement("script");
+          script.src = "https://telegram.org/js/telegram-web-app.js?61";
+          script.onload = script.onerror = () => resolve();
+          document.head.appendChild(script);
+          setTimeout(resolve, 6000);
         });
-    }
-    function init() {
+      }
+      if (disposed) return;
       const tg = telegram();
       if (tg?.initData) {
-        setTelegram(true);
         tg.ready();
         tg.expand();
+        if (tg.isVersionAtLeast?.("7.7")) tg.disableVerticalSwipes();
+        if (telegramOnly) {
+          sessionStorage.setItem("twinfy-tg", "1");
+          setTelegram(true);
+          const u = await auth("Telegram", tg.initData);
+          if ("error" in u) {
+            E(u.error);
+            setReady(true);
+            return;
+          }
+          apply(u);
+          return;
+        }
+      } else if (telegramOnly) {
+        setTelegram(true);
+        E("Откройте мини-приложение через бота Telegram.");
+        setReady(true);
+        return;
+      }
+      let cached: Data | null = null;
+      try {
+        cached = JSON.parse(sessionStorage.getItem("twinfy-demo") || "null");
+      } catch {}
+      if (cached?.role) {
+        local.current = true;
+        apply({ name: "", data: cached });
+        return;
+      }
+      try {
+        apply(await load());
+      } catch {
+        local.current = true;
+        apply({ name: "", data: {} });
       }
     }
-    init();
-    window.addEventListener("load", init);
+    queue.current = init().catch(() => {
+      E("Не удалось загрузить профиль. Откройте приложение заново.");
+      setReady(true);
+    });
     const link = Number(
       new URLSearchParams(location.search).get("model") ?? -1,
     );
@@ -351,11 +401,16 @@ function Platform() {
       P("profile");
       I(link);
     }
-    return () => window.removeEventListener("load", init);
+    return () => {
+      disposed = true;
+    };
   }, []);
   useEffect(() => {
     document.body.style.overflow = modal ? "hidden" : "";
   }, [modal]);
+  useEffect(()=>{
+    if(ready && d.role)window.dispatchEvent(new Event('twinfy-ready'));
+  },[ready,d.role]);
   function update(p: Partial<Data>) {
     if (!ready) return toast("Загрузка профиля…");
     const next = { ...d, ...p };
@@ -471,7 +526,7 @@ function Platform() {
       else go(role === "Creator" ? "profile" : "home", 0, true);
     } catch {
       E(
-        "Не удалось войти через Telegram. Откройте приложение заново или выберите демо.",
+        "Не удалось войти через Telegram. Откройте приложение заново через бота.",
       );
     } finally {
       setBusy(false);
@@ -1275,9 +1330,67 @@ function Platform() {
       return () => clearTimeout(timer);
     }
   }, [ready, d.role]);
+  useEffect(() => {
+    const tg = telegram();
+    if (
+      !ready ||
+      !tg?.initData ||
+      !tg.BackButton ||
+      !tg.isVersionAtLeast?.("6.1")
+    )
+      return;
+    const btn = tg.BackButton;
+    function handle() {
+      const layer = document.querySelector<HTMLElement>(
+        ".discussion[open] .threadTitle button, .cinema, .tfShade",
+      );
+      if (layer) {
+        layer.click();
+        return;
+      }
+      const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+      if (dialog) {
+        dialog.close();
+        return;
+      }
+      if (switching) {
+        switchRole(false);
+        return;
+      }
+      if (modal) {
+        M("");
+        return;
+      }
+      back();
+    }
+    function sync() {
+      if (
+        switching ||
+        modal ||
+        (d.role && (page !== "home" || history.current.length)) ||
+        document.querySelector(".cinema,.tfShade,dialog[open]")
+      )
+        btn.show();
+      else btn.hide();
+    }
+    sync();
+    btn.onClick(handle);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+    return () => {
+      observer.disconnect();
+      btn.offClick(handle);
+    };
+  });
   if (!ready || !d.role || switching)
     return (
       <Welcome
+        cancel={switching ? () => switchRole(false) : undefined}
         inTelegram={inTelegram}
         enter={enter}
         busy={busy || !ready}
@@ -1431,7 +1544,7 @@ function Platform() {
                         К публикации
                         <ChevronRight />
                       </button>
-                      <RemoveRepost id={id}/>
+                      <RemoveRepost id={id} />
                     </article>
                   );
                 })}
@@ -1791,7 +1904,9 @@ function Platform() {
                 onClick={async () => {
                   if (
                     !confirm(
-                      "Удалить демопрофиль, включая подписки и историю чатов, и перейти к выбору роли? Все посты и истории будут удалены.",
+                      inTelegram
+                        ? "Выйти из профиля на этом устройстве? Данные сохранятся."
+                        : "Удалить демопрофиль, включая подписки и историю чатов, и перейти к выбору роли? Все посты и истории будут удалены.",
                     )
                   )
                     return;
@@ -1814,7 +1929,7 @@ function Platform() {
                   }
                 }}
               >
-                <LogOut /> Выйти и сбросить демо{" "}
+                <LogOut /> {inTelegram ? "Выйти" : "Выйти и сбросить демо"}{" "}
                 <ChevronRight className="right" />
               </button>
             </div>
